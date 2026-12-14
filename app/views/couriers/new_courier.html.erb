@@ -1,90 +1,117 @@
-<div class="container-fluid mt-10 card shadow-sm" style="background-color: white;">
-  <div class="card-header">
-    <div class="row align-items-center">
-      <div class="col">
-        <h2 class="h5">Enter Courier Details</h2>
-      </div>
+<% content_for :head do %>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<% end %>
+
+<div class="container-fluid mt-10 card shadow-sm bg-white data-page courier-create">
+  <div class="card-header courier-create__header">
+    <div>
+      <p class="courier-create__eyebrow">Couriers</p>
+      <h1 class="h5">New courier</h1>
+      <p class="courier-create__intro">Enter the courier details, then add the samples in the next step.</p>
     </div>
+    <%= link_to 'Back to couriers', all_couriers_path, class: 'btn btn-outline-secondary btn-sm' %>
   </div>
-  <div class="mt-10">
-    <%= form_for(@courier, url: save_courier_path, method: :post, multipart: true) do |f| %>
-      <div>
-        <% if @courier.errors.any? %>
+
+  <%= form_for(@courier, url: save_courier_path, method: :post, multipart: true, html: { class: 'courier-create__form' }) do |f| %>
+    <% if @courier.errors.any? %>
+      <div class="alert alert-danger courier-create__errors" role="alert">
+        <strong>Please check the following:</strong>
+        <ul class="mb-0 mt-2">
           <% @courier.errors.full_messages.each do |message| %>
-            <div class='alert alert-danger alert-dismissible fade show' role='alert' style='margin-top: 10px;'>
-              <%= message %><button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button>
-            </div>
+            <li><%= message %></li>
           <% end %>
-        <% end %>
-      </div>
-      <div class="form-group row">
-        <label for="buyer" class="col-sm-4 col-form-label">Vendor</label>
-        <%= f.select(:buyer_id, @buyers.collect {|p| [p.name, p.id]}, {prompt: "Select a vendor"}, {class: 'text-box-width'}) %>
-      </div>
-      <div class="form-group row">
-        <label for="team" class="col-sm-4 col-form-label">Team</label>
-        <%= f.select(:team_id, Team.order(:name).collect {|p| [p.name, p.id]}, {}, {class: 'text-box-width'}) %>
-      </div>
-      <div class="form-group row">
-        <label for="airway_bill_number" class="col-sm-4 col-form-label">Airway Bill No</label>
-        <span style="display: inline-flex;">
-          <%= f.text_field :airway_bill_number %>
-          <%= f.file_field :airway_bill_image, class: 'form-control form-control-sm' %>
-        </span>
-      </div>
-      <div class="form-group row">
-        <label for="description" class="col-sm-4 col-form-label">Description</label>
-        <%= f.text_area :description, class: 'text-box-width' %>
-      </div>
-      <div class="form-group row">
-        <label for="courier_date" class="col-sm-4 col-form-label">Courier Date</label>
-        <%= f.date_select :courier_date %>
-      </div>
-      <div class="form-group row">
-        <label for="number_of_items" class="col-sm-4 col-form-label">No of items</label>
-        <%= f.text_field :number_of_items %>
-      </div>
-      <div class="actions">
-        <%= link_to 'Back to Couriers', all_couriers_path, class: 'btn btn-black btn-sm' %>
-        <%= f.submit "Save and add Samples", class: "btn btn-success btn-sm" %>
+        </ul>
       </div>
     <% end %>
-  </div>
+
+    <section class="courier-create__section" aria-labelledby="courier-recipient-heading">
+      <div class="courier-create__section-heading">
+        <h2 id="courier-recipient-heading">Vendor and team</h2>
+        <p>Select the vendor first to see its teams.</p>
+      </div>
+      <div class="courier-create__grid">
+        <div class="form-group">
+          <%= f.label :buyer_id, 'Vendor' %>
+          <%= f.select :buyer_id, @buyers.map { |buyer| [buyer.name, buyer.id] }, { prompt: 'Select a vendor' }, class: 'form-control' %>
+        </div>
+        <div class="form-group">
+          <%= f.label :team_id, 'Team' %>
+          <%= f.select :team_id, @teams, { prompt: 'Select a team' }, class: 'form-control', disabled: @courier.buyer_id.blank?, aria: { describedby: 'courier-team-help' } %>
+          <small id="courier-team-help" class="form-text text-muted" aria-live="polite"><%= @courier.buyer_id.present? ? 'Select the team receiving this courier.' : 'Choose a vendor to load its teams.' %></small>
+        </div>
+      </div>
+    </section>
+
+    <section class="courier-create__section" aria-labelledby="courier-shipment-heading">
+      <div class="courier-create__section-heading">
+        <h2 id="courier-shipment-heading">Courier details</h2>
+        <p>Add the shipment reference and an optional attachment.</p>
+      </div>
+      <div class="courier-create__grid">
+        <div class="form-group">
+          <%= f.label :airway_bill_number, 'Airway bill number' %>
+          <%= f.text_field :airway_bill_number, class: 'form-control', placeholder: 'Enter airway bill number' %>
+        </div>
+        <div class="form-group">
+          <%= f.label :airway_bill_image, 'Airway bill attachment' %>
+          <%= f.file_field :airway_bill_image, class: 'form-control-file courier-create__file', aria: { describedby: 'courier-attachment-help' } %>
+          <small id="courier-attachment-help" class="form-text text-muted">Optional</small>
+        </div>
+        <div class="form-group courier-create__full">
+          <%= f.label :description, 'Description' %>
+          <%= f.text_area :description, class: 'form-control', rows: 3, placeholder: 'Add a description (optional)' %>
+        </div>
+        <div class="form-group">
+          <label id="courier-date-label">Courier date</label>
+          <div class="courier-create__date" role="group" aria-labelledby="courier-date-label">
+            <%= f.date_select :courier_date, {}, { class: 'form-control' } %>
+          </div>
+        </div>
+        <div class="form-group">
+          <%= f.label :number_of_items, 'Number of items' %>
+          <%= f.text_field :number_of_items, class: 'form-control', inputmode: 'numeric', aria: { describedby: 'courier-items-help' } %>
+          <small id="courier-items-help" class="form-text text-muted">You can add sample details after saving.</small>
+        </div>
+      </div>
+    </section>
+
+    <div class="courier-create__actions">
+      <%= link_to 'Cancel', all_couriers_path, class: 'btn btn-outline-secondary' %>
+      <%= f.submit 'Save and add samples', class: 'btn btn-success' %>
+    </div>
+  <% end %>
 </div>
 
-<script type="text/javascript">
-  $("#courier_team_id").prop("disabled", true); // second dropdown is disable while first dropdown is empty
-  $("#courier_team_id").empty();
+<script>
+  (function() {
+    var $vendor = $('#courier_buyer_id');
+    var $team = $('#courier_team_id');
+    var $help = $('#courier-team-help');
+    var request;
 
-  $("#courier_team_id").append('<option>Select a team</option>');
-$("#courier_buyer_id").change(function(){
-  var buyer_id = $(this).val();
-  if(buyer_id == ''){
-    $("#courier_team_id").prop("disabled", true);
-    $("#courier_team_id").empty();
-
-    $("#courier_team_id").append('<option>Select a team</option>');
-  }else{
-    $("#courier_team_id").prop("disabled", false);
-    $.ajax({
-      url: "/buyers/"+buyer_id+"/get_teams",
-      method: "GET",  
-      dataType: "json",
-      data: {buyer_id: buyer_id},
-      error: function (xhr, status, error) {
-        console.error('AJAX Error: ' + status + error);
-      },
-      success: function (response) {
-        console.log(response);
-        var teams = response["teams"];
-        $("#courier_team_id").empty();
-
-        $("#courier_team_id").append('<option>Select a team</option>');
-        for(var i = 0; i < teams.length; i++){
-          $("#courier_team_id").append('<option value="' + teams[i]["id"] + '">' +teams[i]["name"] + '</option>');
-        }
+    $vendor.on('change', function() {
+      var buyerId = $vendor.val();
+      if (request) { request.abort(); }
+      $team.empty().append($('<option>', { value: '', text: 'Select a team' })).prop('disabled', true);
+      if (!buyerId) {
+        $help.text('Choose a vendor to load its teams.');
+        return;
       }
+
+      $help.text('Loading teams…');
+      request = $.ajax({
+        url: '/buyers/' + encodeURIComponent(buyerId) + '/get_teams',
+        method: 'GET',
+        dataType: 'json'
+      }).done(function(response) {
+        response.teams.forEach(function(team) {
+          $team.append($('<option>', { value: team.id, text: team.name }));
+        });
+        $team.prop('disabled', false);
+        $help.text(response.teams.length ? 'Select the team receiving this courier.' : 'No teams found for this vendor.');
+      }).fail(function(xhr, status) {
+        if (status !== 'abort') { $help.text('Could not load teams. Please select the vendor again.'); }
+      });
     });
-  }
-});
+  })();
 </script>

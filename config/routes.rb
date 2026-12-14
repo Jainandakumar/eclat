@@ -1,5 +1,6 @@
 Rails.application.routes.draw do
   # For details on the DSL available within this file, see https://guides.rubyonrails.org/routing.html
+  get "up" => "rails/health#show", as: :rails_health_check
   devise_for :users, controllers: { registrations: 'registrations' }
 
 	root to: 'home#index'
@@ -14,7 +15,8 @@ Rails.application.routes.draw do
 		resources :couriers do
 
    		member do
-				get :sample_type_items, :approve_status
+				get :sample_type_items
+				patch :approve_status
 			end
 
    		resources :items do
@@ -35,12 +37,13 @@ Rails.application.routes.draw do
 		end
 	end
 
+	post :staff, to: 'users#create', as: :create_staff
 	resources :users
 	resources :sample_types
 
 	get :reports, to: 'reports#index'
 	get :download_report, to: 'reports#download_report'
-	get :send_reminder_mail, to: 'items#send_reminder_mail'
+	post :send_reminder_mail, to: 'items#send_reminder_mail'
 	get :all_couriers, to: 'couriers#all_couriers'
 	get :new_courier, to: 'couriers#new_courier'
 	post :save_courier, to: 'couriers#save_courier'
@@ -48,5 +51,6 @@ Rails.application.routes.draw do
 	post :update_courier_delivery_dates, to: 'couriers#update_courier_delivery_dates'
 	get :pending_comments, to: 'home#pending_comments'
 	get :pending_approval, to: 'home#pending_approval'
+	post :export_pending_approval, to: 'home#export_pending_approval', defaults: { format: :xlsx }
 	get :approved_items, to: 'home#approved_items'
 end

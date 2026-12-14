@@ -1,41 +1,59 @@
-<div class="container-fluid mt-10 card shadow-sm" style="background-color: white;">
-  <div class="card-header">
-    <div class="row align-items-center">
-      <div class="col">
-        <h2 class="h5">Change Password</h2>
-      </div>
+<% content_for :head do %>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<% end %>
+
+<div class="container-fluid mt-10 card shadow-sm bg-white data-page courier-create account-password">
+  <div class="card-header courier-create__header">
+    <div>
+      <p class="courier-create__eyebrow">Account settings</p>
+      <h1 class="h5">Change password</h1>
+      <p class="courier-create__intro">Enter your current password and choose a new one.</p>
     </div>
   </div>
-  <div class="mt-10">
-    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-      <%= render "devise/shared/error_messages", resource: resource %>
 
-      <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-        <div>Currently waiting confirmation for: <%= resource.unconfirmed_email %></div>
-      <% end %>
-
-      <div class="form-group row">
-        <label for="password" class="col-sm-4 col-form-label">Password</label> <i>(leave blank if you don't want to change it)</i><br />
-        <%= f.password_field :password, autocomplete: "new-password", class: 'text-box-width' %>
-        <% if @minimum_password_length %>
-          <br />
-          <em><%= @minimum_password_length %> characters minimum</em>
-        <% end %>
-      </div>
-
-      <div class="form-group row">
-        <%= f.label :password_confirmation %><br />
-        <%= f.password_field :password_confirmation, autocomplete: "new-password", class: 'text-box-width' %>
-      </div>
-
-      <div class="form-group row">
-        <%= f.label :current_password %> <i>(we need your current password to confirm your changes)</i><br />
-        <%= f.password_field :current_password, autocomplete: "current-password", class: 'text-box-width' %>
-      </div>
-
-      <div class="actions">
-        <%= f.submit "Update", class: "btn btn-black" %>
+  <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: 'courier-create__form' }) do |f| %>
+    <% if resource.errors.any? %>
+      <div class="alert alert-danger courier-create__errors" role="alert">
+        <strong>Please check the following:</strong>
+        <ul class="mb-0 mt-2">
+          <% resource.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
       </div>
     <% end %>
-  </div>
+
+    <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+      <div class="alert alert-info mt-3">Currently waiting confirmation for: <%= resource.unconfirmed_email %></div>
+    <% end %>
+
+    <section class="courier-create__section" aria-labelledby="password-details-heading">
+      <div class="courier-create__section-heading">
+        <h2 id="password-details-heading">Password details</h2>
+        <p>Your current password is needed to confirm the change.</p>
+      </div>
+      <div class="courier-create__grid account-password__fields">
+        <div class="form-group">
+          <%= f.label :current_password, 'Current password' %>
+          <%= f.password_field :current_password, autocomplete: 'current-password', class: 'form-control' %>
+        </div>
+        <div class="form-group">
+          <%= f.label :password, 'New password' %>
+          <%= f.password_field :password, autocomplete: 'new-password', class: 'form-control', aria: { describedby: 'password-help' } %>
+          <small id="password-help" class="form-text text-muted">
+            <% if @minimum_password_length %><%= @minimum_password_length %> characters minimum. <% end %>Leave blank if you don't want to change it.
+          </small>
+        </div>
+        <div class="form-group">
+          <%= f.label :password_confirmation, 'Confirm new password' %>
+          <%= f.password_field :password_confirmation, autocomplete: 'new-password', class: 'form-control' %>
+        </div>
+      </div>
+    </section>
+
+    <div class="courier-create__actions">
+      <%= link_to 'Cancel', root_path, class: 'btn btn-outline-secondary' %>
+      <%= f.submit 'Update password', class: 'btn btn-success' %>
+    </div>
+  <% end %>
 </div>

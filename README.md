@@ -1,24 +1,67 @@
-# README
+# Eclat Couriers
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+## Local setup
 
-Things you may want to cover:
+- Ruby 3.2.2
+- MySQL-compatible database
+- MySQL client headers (required to compile the `mysql2` gem)
 
-* Ruby version
+Install dependencies and prepare the database:
 
-* System dependencies
+```sh
+bundle install
+bin/rails db:prepare
+```
 
-* Configuration
+Run the web process with:
 
-* Database creation
+```sh
+bin/rails server
+```
 
-* Database initialization
+Emails enqueued with `deliver_later` run through Rails' in-process Active Job
+adapter. No separate worker process is required.
 
-* How to run the test suite
+## Tests
 
-* Services (job queues, cache servers, search engines, etc.)
+```sh
+bin/rails test
+bundle exec rspec
+```
 
-* Deployment instructions
+## Production configuration
 
-* ...
+The web service requires the following secrets in the Render Dashboard:
+
+- `RAILS_MASTER_KEY`
+- `SECRET_KEY_BASE`
+- `DATABASE_URL` (a MySQL connection URL)
+- `SMTP_PASSWORD_MERCH`
+
+The application uses three Puma threads by default, configured with
+`RAILS_MAX_THREADS`.
+
+SMTP credentials are selected by the vendor email in
+`DynamicSmtpSettings::EMAILS`. Add a new email and its corresponding Render
+secret name there when another sender account is needed.
+
+The restored production database may contain photo records stored in S3. To
+view or generate PDFs with those legacy photos locally, start Rails with an IAM
+credential that can read the bucket:
+
+```sh
+export AWS_ACCESS_KEY_ID=...
+export AWS_SECRET_ACCESS_KEY=...
+export AWS_REGION=ap-south-1
+export AWS_BUCKET=eclat-couriers
+bin/rails server
+```
+
+Without those credentials, development shows an unavailable-image state and
+omits legacy S3 attachments from locally generated emails and PDFs. New local
+uploads continue to use `storage/`.
+
+Rotate any credentials that were previously committed to the repository before
+the next deploy. The blueprint now declares secrets with `sync: false`, so
+Render preserves existing values for current services; add the rotated values
+manually in each service's Environment settings.

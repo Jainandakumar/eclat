@@ -1,4 +1,4 @@
-<table class="table table-striped" id="sample_types">
+<table class="table table-striped table-theme" id="sample_types">
   <thead class="thead-dark">
     <tr>
       <th>Name</th>
@@ -11,15 +11,11 @@
         <tr>
           <td><%= sample_type.name %></td>
           <td>
-            <%= link_to '', edit_sample_type_path(sample_type), {remote: true, 'data-toggle' =>  "modal", 'data-target' => '#modal-window', class: 'fa fa-edit'} %>
-            <%= link_to '', sample_type, method: :delete, data: { confirm: 'Are you sure?' }, class: 'fa fa-trash' %>
+            <%= link_to '', edit_sample_type_path(sample_type), remote: true, data: { toggle: 'modal', target: '#modal-window' }, class: 'fa fa-edit', title: "Edit #{sample_type.name}", aria: { label: "Edit #{sample_type.name}" } %>
+            <%= link_to '', sample_type, method: :delete, data: { confirm: 'Are you sure?' }, class: 'fa fa-trash', title: "Delete #{sample_type.name}", aria: { label: "Delete #{sample_type.name}" } %>
           </td>
         </tr>
       <% end %>
-    <% else %>
-      <tr>
-        <td colspan="2" class="text-center">No sample types yet</td>
-      </tr>
     <% end %>
   </tbody>
 </table>
@@ -27,10 +23,9 @@
 <script type="text/javascript">
 
   var table = $('#sample_types').DataTable( {
-    scrollY: 450,
     orderCellsTop: true,
-    fixedColumns: true,
-    fixedHeader: true,
-    width: 100
+    scrollX: true,
+    autoWidth: false,
+    language: { emptyTable: 'No sample types yet' }
   } );
 </script>

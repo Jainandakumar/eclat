@@ -1,48 +1,104 @@
-<div class="container-fluid mt-10 card shadow-sm" style="background-color: white;">
-  <div class="card-header">
-    <div class="row align-items-center">
-      <div class="col">
-        <h2 class="h5">Add Sample and Items</h2>
-      </div>
+<% content_for :head do %>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<% end %>
+
+<div class="container-fluid mt-10 card shadow-sm bg-white data-page sample-entry">
+  <div class="card-header sample-entry__header">
+    <div>
+      <p class="courier-create__eyebrow">Couriers / Samples</p>
+      <h1 class="h5">Add samples and items</h1>
+      <p class="sample-entry__intro">Enter the sample details for each item, then save your changes.</p>
+    </div>
+    <div class="sample-entry__context">
+      <span>Vendor <strong><%= @buyer.name %></strong></span>
+      <span>Airway bill <strong><%= @courier.airway_bill_number %></strong></span>
     </div>
   </div>
-  <div class="mt-10">
-    <%= form_tag save_items_buyer_courier_items_path(@buyer, @courier), method: :post, multipart: true do %>
-      <table class="table table-striped">
+
+  <%= form_tag save_items_buyer_courier_items_path(@buyer, @courier), method: :post, multipart: true, class: 'sample-entry__form' do %>
+    <% entry_errors = @sample_entry_errors || {} %>
+    <div class="alert alert-danger sample-entry__errors" role="alert" tabindex="-1" <%= 'hidden' if entry_errors.empty? %>>
+      <strong>Please check the sample details before saving.</strong>
+      <ul class="sample-entry__error-list">
+        <% entry_errors.each do |number, errors| %>
+          <% errors.each do |field, message| %>
+            <li data-error-key="<%= "#{number}-#{field}" %>">
+              <% if field == :base %>
+                Item <%= number %>: <%= message %>
+              <% else %>
+                <a href="#items_<%= number %>_<%= field %>">Item <%= number %>: <%= message %></a>
+              <% end %>
+            </li>
+          <% end %>
+        <% end %>
+      </ul>
+      <% if @sample_entry_has_uploads %>
+        <p class="sample-entry__upload-warning">Please select your photo files again. Browsers cannot retain them after a failed submission.</p>
+      <% end %>
+    </div>
+    <div class="sample-entry__table-heading">
+      <div>
+        <h2>Sample details</h2>
+        <p>Complete every field for each item. Photos must be JPG, PNG, GIF, or WebP.</p>
+      </div>
+      <span class="sample-entry__count"><%= pluralize(@courier.number_of_items, 'item') %></span>
+    </div>
+
+    <%= hidden_field_tag 'courier_id', @courier.id %>
+    <p class="sample-entry__scroll-hint">Scroll sideways to see all columns.</p>
+    <div class="table-responsive sample-entry__table-scroll" role="region" aria-label="Sample details" tabindex="0">
+      <table class="table table-striped table-theme sample-entry__table">
         <thead class="thead-dark">
           <tr>
-            <th scope="col" style="width: 10%">S.no</th>
-            <th scope="col" style="width: 20%">Sample Type</th>
-            <th scope="col" style="width: 30%">Description</th>
-            <th scope="col" style="width: 10%">No of samples</th>
-            <th scope="col" style="width: 30%">Photo</th>
+            <th scope="col">S.No</th>
+            <th scope="col">Sample type</th>
+            <th scope="col">Description</th>
+            <th scope="col">No. of samples</th>
+            <th scope="col">Photo</th>
           </tr>
         </thead>
         <tbody>
-          <% 1.upto(@courier.number_of_items) do |number|%>
-            <% item = @courier.items.find_by(serial_number: number)%>
-            <tr>
-              <%= hidden_field_tag "items[#{number}][courier_id]", @courier.id%>
-              <%= hidden_field_tag "courier_id", @courier.id%>
+          <% 1.upto(@courier.number_of_items) do |number| %>
+            <% item = @sample_items_by_serial[number.to_s] %>
+            <% submitted = @sample_entry_values&.[](number.to_s) %>
+            <% errors = entry_errors[number.to_s] || {} %>
+            <tr data-sample-entry-row="<%= number %>" data-existing-photo="<%= item&.item_image&.attached? ? 'true' : 'false' %>">
               <td>
-                <%= text_field_tag "items[#{number}][serial_number_display]", number, class: 'text-box-width', disabled: true %>
-                <%= hidden_field_tag "items[#{number}][serial_number]", number%>
+                <span class="sample-entry__serial"><%= number %></span>
+                <%= hidden_field_tag "items[#{number}][courier_id]", @courier.id %>
+                <%= hidden_field_tag "items[#{number}][serial_number]", number %>
               </td>
-              <td> 
-                <%= select_tag("items[#{number}][sample_type_id]", options_from_collection_for_select(@sample_types, "id", "name", item.try(:sample_type_id)),  {prompt: "Select a sample type", style: 'width: 100%'}) %>
+              <td>
+                <%= select_tag "items[#{number}][sample_type_id]", options_from_collection_for_select(@sample_types, 'id', 'name', submitted ? submitted['sample_type_id'] : item&.sample_type_id), prompt: 'Select a sample type', class: 'form-control sample-entry__type', aria: { label: "Sample type for item #{number}", required: true, invalid: errors[:sample_type_id].present?, describedby: "sample-type-error-#{number}" } %>
+                <span id="sample-type-error-<%= number %>" class="sample-entry__field-error" <%= 'hidden' unless errors[:sample_type_id] %>><%= errors[:sample_type_id] %></span>
               </td>
-              <td><%= text_area_tag "items[#{number}][description]", item.try(:description), style: 'width: 100%' %></td>
-              <td><%= text_field_tag "items[#{number}][number_of_samples]", item.try(:number_of_samples), class: 'text-box-width' %></td>
-              <td><%= file_field_tag "items[#{number}][item_image]", value: (rails_blob_path(item.item_image) if item && item.item_image.attached?), class: 'form-control form-control-sm' %></td>
+              <td>
+                <%= text_area_tag "items[#{number}][description]", submitted ? submitted['description'] : item&.description, class: 'form-control sample-entry__description', rows: 2, placeholder: 'Add a description', aria: { label: "Description for item #{number}", required: true, invalid: errors[:description].present?, describedby: "sample-description-error-#{number}" } %>
+                <span id="sample-description-error-<%= number %>" class="sample-entry__field-error" <%= 'hidden' unless errors[:description] %>><%= errors[:description] %></span>
+              </td>
+              <td>
+                <%= text_field_tag "items[#{number}][number_of_samples]", submitted ? submitted['number_of_samples'] : item&.number_of_samples, class: 'form-control sample-entry__quantity', inputmode: 'numeric', aria: { label: "Number of samples for item #{number}", required: true, invalid: errors[:number_of_samples].present?, describedby: "sample-quantity-error-#{number}" } %>
+                <span id="sample-quantity-error-<%= number %>" class="sample-entry__field-error" <%= 'hidden' unless errors[:number_of_samples] %>><%= errors[:number_of_samples] %></span>
+              </td>
+              <td>
+                <%= file_field_tag "items[#{number}][item_image]", class: 'sample-entry__file', accept: 'image/jpeg,image/png,image/gif,image/webp', aria: { label: "Photo for item #{number}", required: !item&.item_image&.attached?, invalid: errors[:item_image].present?, describedby: "sample-image-error-#{number}" } %>
+                <span id="sample-image-error-<%= number %>" class="sample-entry__field-error" <%= 'hidden' unless errors[:item_image] %>><%= errors[:item_image] %></span>
+                <% if item&.item_image&.attached? %>
+                  <small class="sample-entry__file-help">Existing photo kept unless replaced.</small>
+                <% end %>
+              </td>
             </tr>
           <% end %>
         </tbody>
       </table>
-      <div class="actions">
-        <%= link_to "Back", buyer_courier_path(@buyer, @courier), class: "btn btn-black btn-sm" %>
-        <%= link_to "Back to couriers", (is_admin? ? buyer_couriers_path(@buyer) : all_couriers_path), class: "btn btn-black btn-sm" %>
-        <%= submit_tag "Save", class: "btn btn-success btn-sm" %>
+    </div>
+
+    <div class="sample-entry__actions">
+      <div class="sample-entry__back-links">
+        <%= link_to 'Courier details', buyer_courier_path(@buyer, @courier), class: 'btn btn-outline-secondary' %>
+        <%= link_to 'Back to couriers', (is_admin? ? buyer_couriers_path(@buyer) : all_couriers_path), class: 'btn btn-outline-secondary' %>
       </div>
-    <% end %>
-  </div>
+      <%= submit_tag 'Save samples', class: 'btn btn-success' %>
+    </div>
+  <% end %>
 </div>

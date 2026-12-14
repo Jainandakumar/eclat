@@ -1,6 +1,7 @@
 class TeamMembersController < ApplicationController
-  before_action :set_team_member, only: %i[ show edit update destroy ]
+  before_action :ensure_admin
   before_action :set_buyer_and_team
+  before_action :set_team_member, only: %i[ show edit update destroy ]
 
   def index
     @team_members = TeamMember.all
@@ -23,10 +24,11 @@ class TeamMembersController < ApplicationController
   end
 
   def create
-    @team_member = TeamMember.new(team_member_params)
+    @team_member = @team.team_members.build(team_member_params.except(:team_id))
     respond_to do |format|
       if @team_member.save
         format.html { redirect_to @buyer, notice: "Team member was successfully created." }
+        format.js { flash[:notice] = "Team member was successfully created."; render js: 'window.location.reload();' }
       else
         format.html { render :new, status: :unprocessable_entity }
         format.js
@@ -38,6 +40,7 @@ class TeamMembersController < ApplicationController
     respond_to do |format|
       if @team_member.update(team_member_params)
         format.html { redirect_to @buyer, notice: "Team member was successfully updated." }
+        format.js { flash[:notice] = "Team member was successfully updated."; render js: 'window.location.reload();' }
       else
         format.html { render :edit, status: :unprocessable_entity }
         format.js
@@ -55,7 +58,7 @@ class TeamMembersController < ApplicationController
 
   private
     def set_team_member
-      @team_member = TeamMember.find(params[:id])
+      @team_member = @team.team_members.find(params[:id])
     end
 
     def team_member_params
@@ -63,7 +66,7 @@ class TeamMembersController < ApplicationController
     end
 
     def set_buyer_and_team
-      @buyer = Buyer.find(params[:buyer_id])
-      @team = Team.find(params[:team_id])
+      @buyer = find_accessible_buyer(params[:buyer_id])
+      @team = @buyer.teams.find(params[:team_id])
     end
 end

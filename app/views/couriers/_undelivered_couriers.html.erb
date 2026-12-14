@@ -1,19 +1,5 @@
-<style type="text/css">
-
-table tbody {
-  display: block;
-  max-height: 400px;
-  overflow-y: scroll;
-}
-
-table thead, table tbody tr {
-  display: table;
-  width: 100%;
-  table-layout: fixed;
-}
-</style>
 <%= form_tag update_courier_delivery_dates_path do %>
-  <table class="table table-striped">
+  <table class="table table-striped table-theme undelivered-couriers-table">
     <thead class="thead-dark">
       <tr>
         <th scope="col">Select</th>
@@ -27,11 +13,11 @@ table thead, table tbody tr {
       <% if @undelivered_couriers.present? %>
         <% @undelivered_couriers.each do |courier| %>
           <tr>
-            <td><%= check_box_tag "courier_ids[#{courier.id}]", '', false, class: 'checkbox'%></td>
+            <td><%= check_box_tag "courier_ids[#{courier.id}]", '', false, class: 'checkbox', 'aria-label' => "Select courier #{courier.airway_bill_number}" %></td>
             <td><%= courier.airway_bill_number %></td>
             <td><%= courier.courier_date.present? ? courier.courier_date.strftime("%d-%m-%Y") : ''%></td>
-            <td><%= courier.team_name %></td>
-            <td><%= courier.items.length %></td>
+            <td title="<%= courier.team_name %>"><%= courier.team_name %></td>
+            <td><%= courier.items.size %></td>
           </tr>
         <% end %>
       <% else %>

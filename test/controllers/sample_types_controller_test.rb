@@ -1,48 +1,32 @@
 require 'test_helper'
 
 class SampleTypesControllerTest < ActionDispatch::IntegrationTest
+  self.fixture_table_names = []
+  include ControllerTestContext
+
   setup do
-    @sample_type = sample_types(:one)
+    create_admin_context
+    @sample_type = SampleType.create!(name: 'Fit sample')
   end
 
-  test "should get index" do
-    get sample_types_url
+  test 'admin can view sample types and open the forms' do
+    get sample_types_path
+    assert_response :success
+    assert_includes response.body, @sample_type.name
+    get new_sample_type_path, xhr: true
+    assert_response :success
+    get edit_sample_type_path(@sample_type), xhr: true
     assert_response :success
   end
 
-  test "should get new" do
-    get new_sample_type_url
-    assert_response :success
-  end
-
-  test "should create sample_type" do
-    assert_difference('SampleType.count') do
-      post sample_types_url, params: { sample_type: { name: @sample_type.name } }
-    end
-
-    assert_redirected_to sample_type_url(SampleType.last)
-  end
-
-  test "should show sample_type" do
-    get sample_type_url(@sample_type)
-    assert_response :success
-  end
-
-  test "should get edit" do
-    get edit_sample_type_url(@sample_type)
-    assert_response :success
-  end
-
-  test "should update sample_type" do
-    patch sample_type_url(@sample_type), params: { sample_type: { name: @sample_type.name } }
-    assert_redirected_to sample_type_url(@sample_type)
-  end
-
-  test "should destroy sample_type" do
-    assert_difference('SampleType.count', -1) do
-      delete sample_type_url(@sample_type)
-    end
-
-    assert_redirected_to sample_types_url
+  test 'admin can create update and remove a sample type' do
+    assert_difference('SampleType.count', 1) { post sample_types_path, params: { sample_type: { name: 'New sample' } } }
+    assert_redirected_to sample_types_path
+    sample = SampleType.find_by!(name: 'New sample')
+    patch sample_type_path(sample), params: { sample_type: { name: 'Updated sample' } }
+    assert_redirected_to sample_types_path
+    assert_equal 'Updated sample', sample.reload.name
+    assert_difference('SampleType.count', -1) { delete sample_type_path(sample) }
+    assert_redirected_to sample_types_path
   end
 end

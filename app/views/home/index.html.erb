@@ -5,7 +5,7 @@
 				<div class="card custom-card shadow-sm card-style h-100 border-primary border-2">
 					<div class="card-body">
 						<h5 class="card-title text-center text-primary">Couriers Sent</h5>
-						<h1 class="card-text text-center display-4"><%= Courier.sent(current_user).count %></h1>
+							<h1 class="card-text text-center display-4"><%= @summary[:couriers_sent] %></h1>
 					</div>
 				</div>
 			<% end %>
@@ -15,7 +15,7 @@
 				<div class="card custom-card shadow-sm card-style h-100 border-warning border-2">
 					<div class="card-body">
 						<h5 class="card-title text-center text-warning">In Transit</h5>
-						<h1 class="card-text text-center display-4"><%= Courier.pending_delivery(current_user).count %></h1>
+							<h1 class="card-text text-center display-4"><%= @summary[:couriers_in_transit] %></h1>
 					</div>
 				</div>
 			<% end %>
@@ -24,7 +24,7 @@
 			<div class="card custom-card shadow-sm card-style h-100 border-success border-2">
 				<div class="card-body">
 					<h5 class="card-title text-center text-success">Couriers Delivered</h5>
-					<h1 class="card-text text-center display-4"><%= Courier.delivered(current_user).count %></h1>
+							<h1 class="card-text text-center display-4"><%= @summary[:couriers_delivered] %></h1>
 				</div>
 			</div>
 		</div>
@@ -35,7 +35,7 @@
 			<div class="card custom-card shadow-sm card-style h-100 border-info border-2">
 				<div class="card-body">
 					<h5 class="card-title text-center text-info">Items Sent</h5>
-					<h1 class="card-text text-center display-4"><%= Item.sent(current_user).count %></h1>
+							<h1 class="card-text text-center display-4"><%= @summary[:items_sent] %></h1>
 				</div>
 			</div>
 		</div>
@@ -43,7 +43,7 @@
 			<div class="card custom-card shadow-sm card-style h-100 border-success border-2">
 				<div class="card-body">
 					<h5 class="card-title text-center text-success">Items Delivered</h5>
-					<h1 class="card-text text-center display-4"><%= Item.delivered(current_user).count %></h1>
+							<h1 class="card-text text-center display-4"><%= @summary[:items_delivered] %></h1>
 				</div>
 			</div>
 		</div>
@@ -52,7 +52,7 @@
 				<div class="card custom-card shadow-sm card-style h-100 border-danger border-2">
 					<div class="card-body">
 						<h5 class="card-title text-center text-danger">Pending Vendor Comments</h5>
-						<h1 class="card-text text-center display-4"><%= Item.pending_buyer_comments(current_user).count %></h1>
+							<h1 class="card-text text-center display-4"><%= @summary[:pending_comments] %></h1>
 					</div>
 				</div>
 			<% end %>
@@ -65,7 +65,7 @@
 				<div class="card custom-card shadow-sm card-style h-100 border-warning border-2">
 					<div class="card-body">
 						<h5 class="card-title text-center text-warning">Approval Clarification Pending</h5>
-						<h1 class="card-text text-center display-4"><%= Item.pending(current_user).count %></h1>
+							<h1 class="card-text text-center display-4"><%= @summary[:pending_approval] %></h1>
 					</div>
 				</div>
 			<% end %>
@@ -75,7 +75,7 @@
 				<div class="card custom-card shadow-sm card-style h-100 border-success border-2">
 					<div class="card-body">
 						<h5 class="card-title text-center text-success">Items Approved</h5>
-						<h1 class="card-text text-center display-4"><%= Item.approved(current_user).count %></h1>
+							<h1 class="card-text text-center display-4"><%= @summary[:approved_items] %></h1>
 					</div>
 				</div>
 			<% end %>

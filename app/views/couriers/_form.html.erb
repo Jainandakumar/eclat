@@ -1,38 +1,41 @@
-<%= form_for([@buyer, @courier], remote: true) do |f| %>
-  <div class="modal-header">
-    <h5 class="modal-title" id="exampleModalLongTitle">Edit Courier</h5>
+<%= form_for([@buyer, @courier], remote: true, html: { class: 'form-modal' }) do |f| %>
+  <div class="modal-header form-modal__header">
+    <div>
+      <p class="form-modal__eyebrow">Couriers</p>
+      <h2 class="modal-title" id="exampleModalCenterTitle">Edit courier</h2>
+      <p class="form-modal__intro">Update the courier details for <%= @buyer.name %>.</p>
+    </div>
     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
       <span aria-hidden="true">&times;</span>
     </button>
   </div>
-  <div class="modal-body">
-    <div id="error_explanation"></div>
-    <div class="form-group row">
-      <label for="team" class="col-sm-4 col-form-label">Team</label>
-      <%= f.select(:team_id, @buyer.teams.order(:name).pluck(:name, :id),  {prompt: "Select a team"}, {class: 'text-box-width'}) %>
+  <div class="modal-body form-modal__body">
+    <div id="error_explanation" aria-live="polite"></div>
+    <div class="form-group">
+      <%= f.label :team_id, 'Team' %>
+      <%= f.select :team_id, @buyer.teams.order(:name).pluck(:name, :id), { prompt: 'Select a team' }, class: 'form-control' %>
     </div>
-    <div class="form-group row">
-      <label for="airway_bill_number" class="col-sm-4 col-form-label">Airway Bill No</label>
-      <%= f.text_field :airway_bill_number %>
-      <div style="margin-left: 10px;">
-        <%#= f.file_field :airway_bill_image %>
+    <div class="form-group">
+      <%= f.label :airway_bill_number, 'Airway bill number' %>
+      <%= f.text_field :airway_bill_number, class: 'form-control' %>
+    </div>
+    <div class="form-group">
+      <%= f.label :description %>
+      <%= f.text_area :description, class: 'form-control', rows: 3 %>
+    </div>
+    <div class="form-group">
+      <label id="edit-courier-date-label">Courier date</label>
+      <div class="courier-create__date" role="group" aria-labelledby="edit-courier-date-label">
+        <%= f.date_select :courier_date, {}, { class: 'form-control' } %>
       </div>
     </div>
-    <div class="form-group row">
-      <label for="description" class="col-sm-4 col-form-label">Description</label>
-      <%= f.text_area :description, class: 'text-box-width' %>
-    </div>
-    <div class="form-group row">
-      <label for="courier_date" class="col-sm-4 col-form-label">Courier Date</label>
-      <%= f.date_select :courier_date %>
-    </div>
-    <div class="form-group row">
-      <label for="number_of_items" class="col-sm-4 col-form-label">No of Items</label>
-      <%= f.text_field :number_of_items %>
+    <div class="form-group mb-0">
+      <%= f.label :number_of_items, 'Number of items' %>
+      <%= f.text_field :number_of_items, class: 'form-control', inputmode: 'numeric' %>
     </div>
   </div>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
-    <%= f.submit 'Save', class: "btn btn-success btn-sm"%>
+  <div class="modal-footer form-modal__footer">
+    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+    <%= f.submit 'Save', class: 'btn btn-success' %>
   </div>
 <% end %>

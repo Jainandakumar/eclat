@@ -1,4 +1,4 @@
-<div class="container-fluid mt-10 card shadow-sm bg-white">
+<div class="container-fluid mt-10 card shadow-sm bg-white data-page">
 	<div class="card-header">
     <div class="row align-items-center">
       <div class="col">
@@ -35,7 +35,7 @@
 					<% elsif is_staff?%>
 						: <%= fa_pending %> 
 					<% else %>
-						: <%= (link_to 'Approve', approve_status_buyer_courier_path(@buyer, @courier), class: 'btn btn-success btn-sm')%>
+						: <%= button_to 'Approve', approve_status_buyer_courier_path(@buyer, @courier), method: :patch, class: 'btn btn-success btn-sm', form: { class: 'd-inline-block mb-0' } %>
 					<% end %>
 				<% end %>
 			</div>
@@ -58,7 +58,7 @@
 		<% if @presenter.airway_bill_image %>
 			<div class="row align-items-center mt-10">
 				<div class="col ml-15">
-					<%= image_tag @presenter.airway_bill_image%>
+					<%= image_preview_tag @presenter.airway_bill_image, @courier.airway_bill_image.blob, alt: 'Airway bill image' %>
 				</div>
 			</div>
 		<% end %>

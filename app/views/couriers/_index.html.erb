@@ -1,23 +1,5 @@
-<style type="text/css">
-    .full-height {
-        min-height: 70vh;
-        display: flex;
-        flex-direction: column;
-    }
-    table tbody {
-        display: block;
-        max-height: 70vh;
-        overflow-y: scroll;
-    }
-    table thead, table tbody tr {
-        display: table;
-        width: 100%;
-        table-layout: fixed;
-    }
-</style>
-
 <div class="full-height">
-  <table class="table table-striped" id="couriers">
+  <table class="table table-striped table-theme couriers-table" id="couriers">
     <thead class="thead-dark">
       <tr>
         <th scope="col">Courier Date</th>
@@ -33,34 +15,41 @@
       <% if @couriers.present? %>
         <% @couriers.each do |courier| %>
           <tr>
-            <td><%= courier_date_display(courier)%></td>
+            <td title="<%= courier_date_display(courier) %>"><%= courier_date_display(courier)%></td>
             <td><%= link_to courier.airway_bill_number, buyer_courier_path(@buyer, courier) %></td>
-            <td><%= courier.team_name %></td>
-            <td><%= courier.items.count %></td>
-            <td><%= approved_display(courier) %></td>
-            <td><%= delivery_date_display(courier) %></td>
+            <td title="<%= courier.team_name %>"><%= courier.team_name %></td>
+            <td><%= courier.items.size %></td>
+            <td>
+              <span class="table-status <%= courier.approved ? 'table-status--success' : 'table-status--warning' %>">
+                <%= courier.approved ? 'Approved' : 'Pending' %>
+              </span>
+            </td>
+            <td>
+              <% if courier.delivery_date.present? %>
+                <span class="table-status table-status--neutral"><%= delivery_date_display(courier) %></span>
+              <% else %>
+                <span class="table-status table-status--warning">Awaiting delivery</span>
+              <% end %>
+            </td>
             <% if courier.approved%>
-              <td>
+              <td class="courier-actions">
                 <% unless courier.delivery_date.present?%>
-                  <%= link_to 'Add vendor comments', edit_delivery_items_buyer_courier_items_path(@buyer, courier) %>
+                  <%= link_to 'Comments', edit_delivery_items_buyer_courier_items_path(@buyer, courier), class: 'btn btn-link btn-sm p-0', title: "Add vendor comments for #{courier.airway_bill_number}" %>
+                <% else %>
+                  <span class="text-muted" title="Cannot edit an approved courier">Locked</span>
                 <% end %>
-                <i class="fa fa-edit text-danger" disabled data-toggle='tooltip' data-placement='top' title='Cannot edit approved courier' ></i>
                 <% if is_admin? %>
-                  <%= link_to '', buyer_courier_path(@buyer, courier), method: :delete, data: { confirm: 'Are you sure?' }, class: 'fa fa-trash' %>
+                  <%= link_to '', buyer_courier_path(@buyer, courier), method: :delete, data: { confirm: 'Are you sure?' }, class: 'fa fa-trash', title: "Delete #{courier.airway_bill_number}", 'aria-label' => "Delete #{courier.airway_bill_number}" %>
                 <% end %>
               </td>
             <% else %>
-              <td>
-                <%= link_to '', edit_buyer_courier_path(@buyer, courier), {remote: true, 'data-toggle' =>  "modal", 'data-target' => '#modal-window', class: 'fa fa-edit'} %>
-                <%= link_to '', buyer_courier_path(@buyer, courier), method: :delete, data: { confirm: 'Are you sure?' }, class: 'fa fa-trash' %>
+              <td class="courier-actions">
+                <%= link_to '', edit_buyer_courier_path(@buyer, courier), { remote: true, 'data-toggle' => "modal", 'data-target' => '#modal-window', class: 'fa fa-edit', title: "Edit #{courier.airway_bill_number}", 'aria-label' => "Edit #{courier.airway_bill_number}" } %>
+                <%= link_to '', buyer_courier_path(@buyer, courier), method: :delete, data: { confirm: 'Are you sure?' }, class: 'fa fa-trash', title: "Delete #{courier.airway_bill_number}", 'aria-label' => "Delete #{courier.airway_bill_number}" %>
               </td>
             <% end %>
           </tr>
         <% end %>
-      <% else %>
-        <tr>
-          <td colspan="6" class="text-center">No couriers yet</td>
-        </tr>
       <% end %>
     </tbody>
   </table>
@@ -69,9 +58,12 @@
 
   $('#couriers').DataTable( {
       orderCellsTop: true,
-      fixedHeader: true,
       paging: true,
       searching: true,
-      info: true
+      info: true,
+      scrollX: true,
+      scrollCollapse: true,
+      autoWidth: false,
+      language: { emptyTable: 'No couriers yet' }
   } );
 </script>

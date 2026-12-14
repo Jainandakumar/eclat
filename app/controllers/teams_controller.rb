@@ -1,6 +1,7 @@
 class TeamsController < ApplicationController
-  before_action :set_team, only: %i[ show edit update destroy ]
+  before_action :ensure_admin
   before_action :set_buyer
+  before_action :set_team, only: %i[ show edit update destroy ]
 
   def index
     @teams = @buyer.teams.order(:name)
@@ -23,10 +24,11 @@ class TeamsController < ApplicationController
   end
 
   def create
-    @team = Team.new(team_params)
+    @team = @buyer.teams.build(team_params.except(:buyer_id))
     respond_to do |format|
       if @team.save
         format.html { redirect_to @buyer, notice: "Team was successfully created." }
+        format.js { flash[:notice] = "Team was successfully created."; render js: 'window.location.reload();' }
       else
         format.html { render :new, status: :unprocessable_entity }
         format.js
@@ -38,6 +40,7 @@ class TeamsController < ApplicationController
     respond_to do |format|
       if @team.update(team_params)
         format.html { redirect_to @buyer, notice: "Team was successfully updated." }
+        format.js { flash[:notice] = "Team was successfully updated."; render js: 'window.location.reload();' }
       else
         format.html { render :edit, status: :unprocessable_entity }
         format.js
@@ -54,7 +57,7 @@ class TeamsController < ApplicationController
 
   private
     def set_team
-      @team = Team.find(params[:id])
+      @team = @buyer.teams.find(params[:id])
     end
 
     def team_params
@@ -62,6 +65,6 @@ class TeamsController < ApplicationController
     end
 
     def set_buyer
-      @buyer = Buyer.find(params[:buyer_id])
+      @buyer = find_accessible_buyer(params[:buyer_id])
     end
 end

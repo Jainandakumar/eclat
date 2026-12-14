@@ -1,30 +1,8 @@
-<style type="text/css">
-    .full-height {
-        min-height: 70vh;
-        display: flex;
-        flex-direction: column;
-    }
-    table tbody {
-        display: block;
-        max-height: 70vh;
-        overflow-y: scroll;
-    }
-    table thead, table tbody tr {
-        display: table;
-        width: 100%;
-        table-layout: fixed;
-    }
-    .card-body {
-        max-height: 300px;
-        overflow-y: auto;
-    }
-</style>
-
 <div class="full-height">
   <%= form_tag update_buyer_approved_items_buyer_path do %>
     <div class="container my-4">
       <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle bg-white shadow-sm">
+        <table class="table table-bordered table-hover align-middle bg-white shadow-sm table-theme buyer-workflow-table">
           <thead class="thead-dark">
           <tr>
             <th scope="col" class="text-center align-middle" style="width: 5%;"></th>
@@ -39,7 +17,7 @@
           <tbody>
           <% @presenter.return_bai.each do |item_hash| %>
             <tr class="table-secondary">
-              <td colspan="6" class="p-2">
+              <td colspan="7" class="p-2">
                 <div class="d-flex justify-content-between align-items-center">
                   <div>
                     <strong>Airway Bill:</strong> <%= item_hash[:courier].airway_bill_number %>
@@ -55,13 +33,13 @@
             </tr>
             <% item_hash[:items].each do |item| %>
               <tr>
-                <td class="align-middle" style="width: 5%;"><%= check_box_tag "items[id][#{item[:id]}", '', false, class: 'checkbox'%></td>
+                <td class="align-middle" style="width: 5%;"><%= check_box_tag "items[id][#{item[:id]}]", '', false, class: 'checkbox', 'aria-label' => "Select item #{item[:description]}" %></td>
                 <td class="align-middle" style="width: 23%;"><strong><%= item[:description] %></strong></td>
                 <td class="align-middle" style="width: 12%;"><%= item[:sample_type_name] %></td>
                 <td class="align-middle text-center" style="width: 10%;"><%= item[:number_of_samples] %></td>
                 <td class="align-middle text-center" style="width: 10%;">
                   <% if item[:item_image] %>
-                    <%= image_tag item[:item_image], class: "img-thumbnail", style: "max-width: 70px; max-height: 70px;" %>
+                    <%= image_preview_tag item[:item_image], item[:original_image], class: "img-thumbnail", style: "max-width: 70px; max-height: 70px;", alt: "#{item[:description].presence || 'Item'} photo" %>
                   <% else %>
                     <span class="text-muted">No Preview</span>
                   <% end %>

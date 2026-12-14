@@ -1,10 +1,11 @@
 class UsersController < ApplicationController
+  before_action :ensure_admin
   before_action :set_user, only: %i[edit update destroy]
   before_action :load_buyers, only: %i[new edit update create]
-  before_action :ensure_admin
 
   def index
     @users = User.order(:name)
+    @buyer_names_by_user = buyer_names_by_user(@users)
     respond_to do |format|
       format.js { render "users/index.js.erb" }
       format.html
@@ -21,11 +22,14 @@ class UsersController < ApplicationController
   end
 
   def create
-    @user = User.new(user_params)
+    @user = User.new(user_params.merge(params.require(:user).permit(:password, :password_confirmation)))
     if @user.save
       redirect_to users_path, notice: "Staff was successfully created."
     else
-      render :new, status: :unprocessable_entity
+      respond_to do |format|
+        format.js { render :create, status: :unprocessable_entity }
+        format.html { render plain: @user.errors.full_messages.join(', '), status: :unprocessable_entity }
+      end
     end
   end
 
@@ -34,7 +38,10 @@ class UsersController < ApplicationController
     if @user.update(user_params)
       redirect_to users_path, notice: "Staff was successfully updated."
     else
-      render :edit, status: :unprocessable_entity
+      respond_to do |format|
+        format.js { render :update, status: :unprocessable_entity }
+        format.html { render plain: @user.errors.full_messages.join(', '), status: :unprocessable_entity }
+      end
     end
   end
 
@@ -55,6 +62,16 @@ class UsersController < ApplicationController
 
   def load_buyers
     @buyers = Buyer.order(:name)
+  end
+
+  def buyer_names_by_user(users)
+    buyer_ids = users.flat_map { |user| Array(user.buyer_ids) }.compact.map(&:to_i).uniq
+    buyer_names = Buyer.where(id: buyer_ids).order(:name).pluck(:id, :name).to_h
+
+    users.to_h do |user|
+      names = Array(user.buyer_ids).filter_map { |buyer_id| buyer_names[buyer_id.to_i] }.sort
+      [user.id, names.join(', ')]
+    end
   end
 
   def ensure_admin

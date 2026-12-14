@@ -1,51 +1,83 @@
-<div class="container-fluid mt-10 card shadow-sm" style="background-color: white;">
-  <div class="card-header">
-    <div class="row align-items-center">
-      <div class="col">
-        <h2 class="h5">Enter Courier Details</h2>
-      </div>
-    </div>
-  </div>
-  <div class="mt-10">
-    <%= form_for([@buyer, @courier], multipart: true) do |f| %>
+<% content_for :head do %>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<% end %>
+
+<div class="container-fluid mt-10 card shadow-sm bg-white data-page courier-create">
+  <div class="card-header courier-create__header">
     <div>
-      <% if @courier.errors.any? %>
-        <% @courier.errors.full_messages.each do |message| %>
-          <div class='alert alert-danger alert-dismissible fade show' role='alert' style='margin-top: 10px;'>
-            <%= message %><button type='button' class='close' data-dismiss='alert' aria-label='Close'><span aria-hidden='true'>&times;</span></button>
+      <p class="courier-create__eyebrow">Couriers</p>
+      <h1 class="h5">New courier</h1>
+      <p class="courier-create__intro">Enter the courier details, then add the samples in the next step.</p>
+    </div>
+    <%= link_to 'Back to vendor', buyer_path(@buyer), class: 'btn btn-outline-secondary btn-sm' %>
+  </div>
+
+  <%= form_for([@buyer, @courier], multipart: true, html: { class: 'courier-create__form' }) do |f| %>
+    <% if @courier.errors.any? %>
+      <div class="alert alert-danger courier-create__errors" role="alert">
+        <strong>Please check the following:</strong>
+        <ul class="mb-0 mt-2">
+          <% @courier.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <section class="courier-create__section" aria-labelledby="courier-recipient-heading">
+      <div class="courier-create__section-heading">
+        <h2 id="courier-recipient-heading">Vendor and team</h2>
+        <p>Select the team receiving this courier.</p>
+      </div>
+      <div class="courier-create__grid">
+        <div class="form-group">
+          <span class="courier-create__field-label">Vendor</span>
+          <div class="courier-create__vendor"><%= @buyer.name %></div>
+        </div>
+        <div class="form-group">
+          <%= f.label :team_id, 'Team' %>
+          <%= f.select :team_id, @buyer.teams.order(:name).pluck(:name, :id), { prompt: 'Select a team' }, class: 'form-control' %>
+        </div>
+      </div>
+    </section>
+
+    <section class="courier-create__section" aria-labelledby="courier-shipment-heading">
+      <div class="courier-create__section-heading">
+        <h2 id="courier-shipment-heading">Courier details</h2>
+        <p>Add the shipment reference and an optional attachment.</p>
+      </div>
+      <div class="courier-create__grid">
+        <div class="form-group">
+          <%= f.label :airway_bill_number, 'Airway bill number' %>
+          <%= f.text_field :airway_bill_number, class: 'form-control', placeholder: 'Enter airway bill number' %>
+        </div>
+        <div class="form-group">
+          <%= f.label :airway_bill_image, 'Airway bill attachment' %>
+          <%= f.file_field :airway_bill_image, class: 'form-control-file courier-create__file', aria: { describedby: 'courier-attachment-help' } %>
+          <small id="courier-attachment-help" class="form-text text-muted">Optional</small>
+        </div>
+        <div class="form-group courier-create__full">
+          <%= f.label :description, 'Description' %>
+          <%= f.text_area :description, class: 'form-control', rows: 3, placeholder: 'Add a description (optional)' %>
+        </div>
+        <div class="form-group">
+          <label id="courier-date-label">Courier date</label>
+          <div class="courier-create__date" role="group" aria-labelledby="courier-date-label">
+            <%= f.date_select :courier_date, {}, { class: 'form-control' } %>
           </div>
-        <% end %>
-      <% end %>
-    </div>
-    <div class="form-group row">
-      <label for="buyer" class="col-sm-4 col-form-label">Vendor</label>
-      <span style="margin-top: 10px;"><%= @buyer.name %></span>
-    </div>
-    <div class="form-group row">
-      <label for="team" class="col-sm-4 col-form-label">Team</label>
-      <%= f.select(:team_id, @buyer.teams.order(:name).pluck(:name, :id),  {prompt: "Select a team"}, {class: 'text-box-width'}) %>
-    </div>
-    <div class="form-group row">
-      <label for="airway_bill_number" class="col-sm-4 col-form-label">Airway Bill No</label>
-      <span style="display: inline-flex;">
-        <%= f.text_field :airway_bill_number %>
-        <%= f.file_field :airway_bill_image, class: 'form-control form-control-sm' %>
-      </span>
-    </div>
-    <div class="form-group row">
-      <label for="courier_date" class="col-sm-4 col-form-label">Courier Date</label>
-      <%= f.date_select :courier_date %>
-    </div>
-    <div class="form-group row">
-      <label for="number_of_items" class="col-sm-4 col-form-label">No of items</label>
-      <%= f.number_field :number_of_items %>
-    </div>
-    <%= hidden_field_tag 'courier[buyer_id]', @buyer.id%>
-    <div class="actions">
-      <%= link_to "Back to Vendor", buyer_path(@buyer), class: 'btn btn-black btn-sm'%>
-      <%= link_to 'Back to Couriers', buyer_couriers_path(@buyer), class: 'btn btn-black btn-sm' %>
-      <%= f.submit "Save and add Samples", class: "btn btn-success btn-sm" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :number_of_items, 'Number of items' %>
+          <%= f.number_field :number_of_items, class: 'form-control', aria: { describedby: 'courier-items-help' } %>
+          <small id="courier-items-help" class="form-text text-muted">You can add sample details after saving.</small>
+        </div>
+      </div>
+    </section>
+
+    <%= hidden_field_tag 'courier[buyer_id]', @buyer.id %>
+    <div class="courier-create__actions">
+      <%= link_to 'Cancel', buyer_couriers_path(@buyer), class: 'btn btn-outline-secondary' %>
+      <%= f.submit 'Save and add samples', class: 'btn btn-success' %>
     </div>
   <% end %>
-  </div>
 </div>

@@ -12,19 +12,22 @@ class BuyersPresenter
   end
 
   def pending_buyer_comments
-    @return_pbc = group_and_format_items(Item.pending_buyer_comments_with_buyer(@buyer.couriers.where.not(delivery_date: nil).pluck(:id)))
+    delivered_couriers = @buyer.couriers.where.not(delivery_date: nil).select(:id)
+    @return_pbc = group_and_format_items(Item.pending_buyer_comments_with_buyer(delivered_couriers))
     self
   end
 
   def pending_buyer_approval(courier_id = nil)
-    @return_pba = group_and_format_items(Item.pending_with_buyer(courier_id))
-    @courier_id = courier_id
+    courier = @buyer.couriers.find(courier_id)
+    @return_pba = group_and_format_items(Item.pending_with_buyer(courier.id))
+    @courier_id = courier.id
     self
   end
 
   def buyer_approved_items(courier_id = nil)
-    @return_bai = group_and_format_items(Item.approved_with_buyer(courier_id))
-    @courier_id = courier_id
+    courier = @buyer.couriers.find(courier_id)
+    @return_bai = group_and_format_items(Item.approved_with_buyer(courier.id))
+    @courier_id = courier.id
     self
   end
 
@@ -33,6 +36,7 @@ class BuyersPresenter
   def group_and_format_items(items_scope)
     items_scope.with_attached_item_image
                .includes(:courier, :sample_type)
+               .order(Arel.sql("CAST(items.serial_number AS UNSIGNED) ASC"))
                .group_by(&:courier)
                .map { |courier, items| { courier: courier, items: items.map { |item| format_item_data(item) } } }
   end
@@ -44,6 +48,7 @@ class BuyersPresenter
       sample_type_name: item.sample_type_name,
       number_of_samples: item.number_of_samples,
       item_image: ImagesPresenter.new(item.item_image).get_image("80x80"),
+      original_image: item.item_image.blob,
       remarks: get_na(item.remarks),
       buyer_comments: get_na(item.buyer_comments)
     }

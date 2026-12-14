@@ -9,23 +9,23 @@ class Item < ApplicationRecord
 	end
 
 	def self.sent user
-		where(courier_id: Courier.where(buyer_id: user.buyer_ids).ids)
+		where(courier_id: Courier.where(buyer_id: user.buyer_ids).select(:id))
 	end
 
 	def self.delivered user
-		where(courier_id: Courier.delivered(user).ids)
+		where(courier_id: Courier.delivered(user).select(:id))
 	end
 
 	def self.pending_buyer_comments user
-		where(buyer_approved: '', courier_id: Courier.delivered(user).ids)
+		where(buyer_approved: '', courier_id: Courier.delivered(user).select(:id))
 	end
 
 	def self.approved user
-		where(buyer_approved: 'Approved', courier_id: Courier.where(buyer_id: user.buyer_ids).ids)
+		where(buyer_approved: 'Approved', courier_id: Courier.where(buyer_id: user.buyer_ids).select(:id))
 	end
 
 	def self.pending user
-		where(buyer_approved: 'Pending', courier_id: Courier.where(buyer_id: user.buyer_ids).ids)
+		where(buyer_approved: 'Pending', courier_id: Courier.where(buyer_id: user.buyer_ids).select(:id))
 	end
 
 	def self.pending_buyer_comments_with_buyer courier_id

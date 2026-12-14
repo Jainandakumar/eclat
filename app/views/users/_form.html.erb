@@ -1,51 +1,66 @@
-<%= form_for(@user, remote: true) do |f| %>
-  <div class="modal-header">
-    <h5 class="modal-title" id="exampleModalLongTitle"><%= @user.name.present? ? 'Edit' : 'Add'%> Staff</h5>
+<%= form_for(@user, url: @user.new_record? ? create_staff_path : user_path(@user), remote: true, html: { class: 'form-modal staff-form' }) do |f| %>
+  <div class="modal-header form-modal__header">
+    <div>
+      <p class="form-modal__eyebrow">Staff</p>
+      <h2 class="modal-title" id="exampleModalCenterTitle"><%= @user.persisted? ? 'Edit staff' : 'Add staff' %></h2>
+      <p class="form-modal__intro">Enter the staff member’s details and access.</p>
+    </div>
     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
       <span aria-hidden="true">&times;</span>
     </button>
   </div>
-  <div class="modal-body">
-    <div id="error_explanation"></div>
-    <div class="form-group row">
-      <label for="name" class="col-sm-4 col-form-label">Name</label>
-      <%= f.text_field :name, class: 'text-box-width' %>
+  <div class="modal-body form-modal__body">
+    <div id="error_explanation" aria-live="polite"></div>
+    <div class="form-group">
+      <%= f.label :name %>
+      <%= f.text_field :name, class: 'form-control', placeholder: 'Enter name', autocomplete: 'name' %>
     </div>
-    <div class="form-group row">
-      <label for="email" class="col-sm-4 col-form-label">Email</label>
-      <%= f.text_field :email, class: 'text-box-width' %>
+    <div class="form-group">
+      <%= f.label :email %>
+      <%= f.text_field :email, class: 'form-control', placeholder: 'Enter email address', autocomplete: 'email' %>
     </div>
-    <div class="form-group row">
-      <label for="phone" class="col-sm-4 col-form-label">Phone</label>
-      <%= f.text_field :phone, class: 'text-box-width' %>
+    <div class="form-group">
+      <%= f.label :phone %>
+      <%= f.text_field :phone, class: 'form-control', placeholder: 'Enter phone number', autocomplete: 'tel' %>
     </div>
+    <% if @user.new_record? %>
+      <div class="form-group">
+        <%= f.label :password, 'Initial password' %>
+        <%= f.password_field :password, class: 'form-control', autocomplete: 'new-password', required: true, minlength: 6 %>
+      </div>
+      <div class="form-group">
+        <%= f.label :password_confirmation, 'Confirm initial password' %>
+        <%= f.password_field :password_confirmation, class: 'form-control', autocomplete: 'new-password', required: true, minlength: 6 %>
+      </div>
+    <% end %>
     <% if !@user.try(:is_admin) && is_admin? %>
-      <div class="form-group row">
-        <label for="role" class="col-sm-4 col-form-label">Buyers</label>
-        <%= f.select :buyer_ids, options_from_collection_for_select(@buyers, :id, :name, @user.buyer_ids), { include_blank: false}, multiple: true %>
+      <div class="form-group">
+        <%= f.label :buyer_ids, 'Vendors' %>
+        <%= f.select :buyer_ids, options_from_collection_for_select(@buyers, :id, :name, @user.buyer_ids), { include_blank: false }, multiple: true %>
       </div>
-      <div class="form-group row">
-        <label for="role" class="col-sm-4 col-form-label">Role</label>
-        <%= f.select :role, options_for_select([["Select One", ""], "Manager", "Staff"], selected: @user.role), class: 'text-box-width' %>
+      <div class="form-group">
+        <%= f.label :role %>
+        <%= f.select :role, options_for_select([["Select One", ""], "Manager", "Staff"], selected: @user.role), {}, class: 'form-control' %>
       </div>
-      <div class="form-group row">
-        <label for="status" class="col-sm-4 col-form-label">Status</label>
-        <div class="form-check">
-          <%= f.check_box :is_active, {class: "form-check-input", checked: true} %>
-        </div>
+      <div class="staff-form__status">
+        <%= f.check_box :is_active, checked: @user.new_record? || @user.is_active %>
+        <%= f.label :is_active, 'Active' %>
       </div>
     <% end %>
   </div>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
-    <%= f.submit 'Save', class: "btn btn-success btn-sm"%>
+  <div class="modal-footer form-modal__footer">
+    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+    <%= f.submit 'Save', class: 'btn btn-success' %>
   </div>
 <% end %>
 
 <script type="text/javascript">
   $(document).ready(function(){
     $('#user_buyer_ids').multiselect({
-      nonSelectedText: 'Select Buyers'
+      nonSelectedText: 'Select vendors',
+      buttonWidth: '100%',
+      maxHeight: 240
     });
+    $('#user_buyer_ids').next('.btn-group').find('.multiselect').attr('aria-label', 'Vendors');
   });
 </script>

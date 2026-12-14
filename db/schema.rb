@@ -10,8 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_07_04_141839) do
-  create_table "active_storage_attachments", charset: "utf8", force: :cascade do |t|
+ActiveRecord::Schema[7.2].define(version: 2026_11_16_000000) do
+  create_table "active_storage_attachments", charset: "utf8mb3", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
     t.bigint "record_id", null: false
@@ -21,7 +21,7 @@ ActiveRecord::Schema[7.2].define(version: 2025_07_04_141839) do
     t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
 
-  create_table "active_storage_blobs", charset: "utf8", force: :cascade do |t|
+  create_table "active_storage_blobs", charset: "utf8mb3", force: :cascade do |t|
     t.string "key", null: false
     t.string "filename", null: false
     t.string "content_type"
@@ -33,13 +33,13 @@ ActiveRecord::Schema[7.2].define(version: 2025_07_04_141839) do
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
 
-  create_table "active_storage_variant_records", charset: "utf8", force: :cascade do |t|
+  create_table "active_storage_variant_records", charset: "utf8mb3", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "buyers", id: :integer, charset: "utf8", force: :cascade do |t|
+  create_table "buyers", id: :integer, charset: "utf8mb3", force: :cascade do |t|
     t.string "name"
     t.text "address"
     t.datetime "created_at", precision: nil, null: false
@@ -48,7 +48,7 @@ ActiveRecord::Schema[7.2].define(version: 2025_07_04_141839) do
     t.string "email", default: "merch@banumathiexports.com"
   end
 
-  create_table "couriers", id: :integer, charset: "utf8", force: :cascade do |t|
+  create_table "couriers", id: :integer, charset: "utf8mb3", force: :cascade do |t|
     t.string "airway_bill_number"
     t.text "buyer_comments"
     t.integer "buyer_id"
@@ -61,9 +61,12 @@ ActiveRecord::Schema[7.2].define(version: 2025_07_04_141839) do
     t.boolean "approved", default: false
     t.date "delivery_date"
     t.integer "number_of_items", default: 0
+    t.index ["buyer_id", "approved", "delivery_date"], name: "index_couriers_on_buyer_approval_delivery"
+    t.index ["buyer_id", "courier_date"], name: "index_couriers_on_buyer_id_and_courier_date"
+    t.index ["team_id"], name: "index_couriers_on_team_id"
   end
 
-  create_table "items", id: :integer, charset: "utf8", force: :cascade do |t|
+  create_table "items", id: :integer, charset: "utf8mb3", force: :cascade do |t|
     t.string "serial_number"
     t.text "description"
     t.integer "sample_type_id"
@@ -75,31 +78,36 @@ ActiveRecord::Schema[7.2].define(version: 2025_07_04_141839) do
     t.integer "number_of_samples", default: 0
     t.string "buyer_approved", default: ""
     t.text "remarks"
+    t.index ["courier_id", "buyer_approved"], name: "index_items_on_courier_id_and_buyer_approved"
+    t.index ["courier_id", "sample_type_id"], name: "index_items_on_courier_id_and_sample_type_id"
+    t.index ["sample_type_id"], name: "index_items_on_sample_type_id"
   end
 
-  create_table "sample_types", id: :integer, charset: "utf8", force: :cascade do |t|
+  create_table "sample_types", id: :integer, charset: "utf8mb3", force: :cascade do |t|
     t.string "name"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
   end
 
-  create_table "team_members", id: :integer, charset: "utf8", force: :cascade do |t|
+  create_table "team_members", id: :integer, charset: "utf8mb3", force: :cascade do |t|
     t.string "name"
     t.string "email"
     t.string "phone"
     t.integer "team_id"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.index ["team_id"], name: "index_team_members_on_team_id"
   end
 
-  create_table "teams", id: :integer, charset: "utf8", force: :cascade do |t|
+  create_table "teams", id: :integer, charset: "utf8mb3", force: :cascade do |t|
     t.string "name"
     t.integer "buyer_id"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.index ["buyer_id"], name: "index_teams_on_buyer_id"
   end
 
-  create_table "users", id: :integer, charset: "utf8", force: :cascade do |t|
+  create_table "users", id: :integer, charset: "utf8mb3", force: :cascade do |t|
     t.string "name"
     t.string "phone"
     t.boolean "is_active"

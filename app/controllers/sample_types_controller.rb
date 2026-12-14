@@ -1,4 +1,5 @@
 class SampleTypesController < ApplicationController
+  before_action :ensure_admin
   before_action :set_sample_type, only: %i[ edit update destroy ]
 
   def index
@@ -27,6 +28,11 @@ class SampleTypesController < ApplicationController
     respond_to do |format|
       if @sample_type.save
         format.html { redirect_to sample_types_path, notice: "Sample type was successfully created." }
+        format.js do
+          @sample_types = SampleType.order(:name)
+          flash.now[:notice] = "Sample type was successfully created."
+          render :index
+        end
       else
         format.html { render :new, status: :unprocessable_entity }
         format.js 
@@ -38,6 +44,11 @@ class SampleTypesController < ApplicationController
     respond_to do |format|
       if @sample_type.update(sample_type_params)
         format.html { redirect_to sample_types_path, notice: "Sample type was successfully updated." }
+        format.js do
+          @sample_types = SampleType.order(:name)
+          flash.now[:notice] = "Sample type was successfully updated."
+          render :index
+        end
       else
         format.html { render :edit, status: :unprocessable_entity }
         format.js

@@ -1,10 +1,26 @@
-wb = xlsx_package.workbook
+workbook = xlsx_package.workbook
+header_style = workbook.styles.add_style(b: true, fg_color: 'FFFFFF', bg_color: '20293A', alignment: { vertical: :center })
+date_style = workbook.styles.add_style(format_code: 'dd-mm-yyyy')
 
-wb.add_worksheet(name: "Items") do |sheet|
-  # Create the header row
-  sheet.add_row ["Item Name", "Quantity"]
-  # Create entries for each item
-  @items.each do |item|
-    sheet.add_row [item.id, item.id]
+workbook.add_worksheet(name: 'Items report') do |sheet|
+  sheet.escape_formulas = true
+  sheet.add_row ReportsController::REPORT_COLUMNS.values.map(&:first), style: header_style, height: 24
+  sheet.column_widths 28, 24, 20, 18, 40, 16, 40
+  sheet.sheet_view.pane do |pane|
+    pane.top_left_cell = 'A2'
+    pane.state = :frozen
+    pane.y_split = 1
+    pane.active_pane = :bottom_left
   end
+
+  @items.each do |item|
+    courier = item.courier
+    delivery_date = courier&.delivery_date
+    sheet.add_row [courier&.buyer&.name, courier&.team&.name, courier&.airway_bill_number,
+                   delivery_date || 'Awaiting delivery', item.description, item.number_of_samples,
+                   item.buyer_comments.presence || 'Not commented'],
+                  types: [:string, :string, :string, (delivery_date ? :date : :string), :string, (item.number_of_samples.nil? ? :string : :integer), :string],
+                  style: [nil, nil, nil, date_style, nil, nil, nil]
+  end
+  sheet.auto_filter = "A1:G#{sheet.rows.size}"
 end

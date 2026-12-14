@@ -1,0 +1,31 @@
+workbook = xlsx_package.workbook
+header_style = workbook.styles.add_style(b: true, fg_color: 'FFFFFF', bg_color: '20293A', alignment: { vertical: :center })
+date_style = workbook.styles.add_style(format_code: 'dd-mm-yyyy')
+
+workbook.add_worksheet(name: 'Pending approval') do |sheet|
+  sheet.escape_formulas = true
+  sheet.add_row ['Vendor', 'Airway bill', 'Team', 'Description', 'Image', 'Remarks', 'Delivery on'], style: header_style, height: 24
+  sheet.column_widths 28, 20, 24, 38, 18, 38, 16
+  sheet.sheet_view.pane do |pane|
+    pane.top_left_cell = 'A2'
+    pane.state = :frozen
+    pane.y_split = 1
+    pane.active_pane = :bottom_left
+  end
+
+  @items.each do |item|
+    courier = item.courier
+    image = PendingApprovalExportImage.prepare(item.item_image, @export_image_directory, item_id: item.id)
+    image_label = item.item_image.attached? ? 'Image unavailable' : 'No preview'
+    sheet.add_row [courier.buyer.name, courier.airway_bill_number, courier.team_name,
+                         item.description.presence || '—', image ? nil : image_label,
+                         item.remarks.presence || '—', courier.delivery_date || '—'],
+                        style: [nil, nil, nil, nil, nil, nil, date_style],
+                        types: [:string, :string, :string, :string, :string, :string, (courier.delivery_date ? :date : :string)],
+                        height: image ? 72 : nil
+    if image
+      sheet.add_image(image_src: image[:path], start_at: [4, sheet.rows.size - 1], width: image[:width], height: image[:height], descr: "#{item.description.presence || 'Item'} photo")
+    end
+  end
+  sheet.auto_filter = "A1:G#{sheet.rows.size}"
+end

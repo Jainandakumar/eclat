@@ -1,8 +1,8 @@
 class BuyersController < ApplicationController
+  before_action :ensure_admin, only: %i[index new edit create update destroy]
   before_action :set_buyer, only: %i[ show edit update destroy get_teams pending_buyer_comments update_pending_buyer_comments pending_buyer_approval update_pending_buyer_approval buyer_approved_items update_buyer_approved_items ]
 
   def index
-    redirect_to root_path unless current_user.is_admin
     @presenter = BuyersPresenter.new.gather_data
     respond_to do |format|
       format.js {render file: "buyers/index.js.erb"}
@@ -35,7 +35,11 @@ class BuyersController < ApplicationController
     respond_to do |format|
       if @buyer.save
         format.html { redirect_to buyers_path, notice: "Vendor was successfully created." }
-        format.js {redirect_to buyers_path, notice: "Vendor was successfully created."}
+        format.js do
+          @presenter = BuyersPresenter.new.gather_data
+          flash.now[:notice] = "Vendor was successfully created."
+          render :index
+        end
       else
         format.html { render :new, status: :unprocessable_entity }
         format.js
@@ -47,6 +51,11 @@ class BuyersController < ApplicationController
     respond_to do |format|
       if @buyer.update(buyer_params)
         format.html { redirect_to buyers_path, notice: "Vendor was successfully updated." }
+        format.js do
+          @presenter = BuyersPresenter.new.gather_data
+          flash.now[:notice] = "Vendor was successfully updated."
+          render :index
+        end
       else
         format.html { render :edit, status: :unprocessable_entity }
         format.js
@@ -78,7 +87,12 @@ class BuyersController < ApplicationController
   end
 
   def update_pending_buyer_comments
-    handle_update(:update_pending_buyer_comments, pending_buyer_comments_buyer_path(@buyer.id))
+    delivered_couriers = @buyer.couriers.where.not(delivery_date: nil).select(:id)
+    handle_update(
+      :update_pending_buyer_comments,
+      pending_buyer_comments_buyer_path(@buyer.id),
+      items_scope: Item.where(courier_id: delivered_couriers, buyer_approved: '')
+    )
   end
 
   def pending_buyer_approval
@@ -86,7 +100,13 @@ class BuyersController < ApplicationController
   end
 
   def update_pending_buyer_approval
-    handle_update(:update_pending_buyer_approval, pending_buyer_approval_buyer_path(@buyer.id, courier_id: params[:courier_id]), 'Vendor Approval updated successfully.')
+    courier = @buyer.couriers.find(params[:courier_id])
+    handle_update(
+      :update_pending_buyer_approval,
+      pending_buyer_approval_buyer_path(@buyer.id, courier_id: courier.id),
+      'Vendor Approval updated successfully.',
+      items_scope: courier.items.where(buyer_approved: 'Pending')
+    )
   end
 
   def buyer_approved_items
@@ -94,22 +114,28 @@ class BuyersController < ApplicationController
   end
 
   def update_buyer_approved_items
-    handle_update(:update_buyer_approved_items, buyer_approved_items_buyer_path(@buyer.id, courier_id: params[:courier_id]), 'Items made to Pending successfully.')
+    courier = @buyer.couriers.find(params[:courier_id])
+    handle_update(
+      :update_buyer_approved_items,
+      buyer_approved_items_buyer_path(@buyer.id, courier_id: courier.id),
+      'Items made to Pending successfully.',
+      items_scope: courier.items.where(buyer_approved: 'Approved')
+    )
   end
 
   private
     def set_buyer
-      @buyer = Buyer.find(params[:id])
+      @buyer = find_accessible_buyer(params[:id])
     end
 
     def buyer_params
       params.require(:buyer).permit(:name, :address, :company, :email)
     end
 
-  def handle_update(adapter_method, redirect_path, success_message = nil)
+  def handle_update(adapter_method, redirect_path, success_message = nil, items_scope:)
     permitted_items = params.require(:items).permit!.to_h
     begin
-      message = DataAdapters::ItemAdapter.new.public_send(adapter_method, permitted_items)
+      message = DataAdapters::ItemAdapter.new(items_scope).public_send(adapter_method, permitted_items)
       redirect_to redirect_path, notice: success_message || message
     rescue StandardError => e
       redirect_to redirect_path, alert: "Failed to update items: #{e.message}"

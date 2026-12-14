@@ -1,11 +1,11 @@
-<table class="table table-striped" id="users">
+<table class="table table-striped table-theme" id="users">
   <thead class="thead-dark">
     <tr>
       <th scope="col">Name</th>
       <th scope="col">Email</th>
       <th scope="col">Phone</th>
       <th scope="col">Role</th>
-      <th scope="col">Buyers</th>
+      <th scope="col">Vendors</th>
       <th scope="col">Status</th>
       <th scope="col">Actions</th>
     </tr>
@@ -17,15 +17,20 @@
         <td><%= user.email %></td>
         <td><%= user.phone %></td>
         <td><%= role_display(user) %></td>
-        <td><%= user.buyer_names %></td>
-        <td><%= status(user) %></td>
+        <% buyer_names = @buyer_names_by_user.fetch(user.id, '') %>
+        <td class="user-buyer-names" title="<%= buyer_names %>"><%= buyer_names.presence || 'No vendors assigned' %></td>
+        <td>
+          <span class="table-status <%= user.is_active ? 'table-status--success' : 'table-status--danger' %>">
+            <%= user.is_active ? 'Active' : 'Inactive' %>
+          </span>
+        </td>
         <% if is_admin? %>
           <td>
-            <%= link_to '', edit_user_path(user), {remote: true, 'data-toggle' =>  "modal", 'data-target' => '#modal-window', class: 'fa fa-edit'} %>
-            <%= user.is_admin ? '' : (link_to '', user, method: :delete, data: { confirm: 'Are you sure?' }, class: 'fa fa-trash') %>
+            <%= link_to '', edit_user_path(user), remote: true, data: { toggle: 'modal', target: '#modal-window' }, class: 'fa fa-edit', title: "Edit #{user.name}", aria: { label: "Edit #{user.name}" } %>
+            <%= user.is_admin ? '' : (link_to '', user, method: :delete, data: { confirm: 'Are you sure?' }, class: 'fa fa-trash', title: "Delete #{user.name}", aria: { label: "Delete #{user.name}" }) %>
           </td>
         <% elsif current_user == user %>
-          <td><%= link_to '', edit_user_path(user), {remote: true, 'data-toggle' =>  "modal", 'data-target' => '#modal-window', class: 'fa fa-edit'} %></td>
+          <td><%= link_to '', edit_user_path(user), remote: true, data: { toggle: 'modal', target: '#modal-window' }, class: 'fa fa-edit', title: "Edit #{user.name}", aria: { label: "Edit #{user.name}" } %></td>
         <% else %>
           <td></td>
         <% end %>
@@ -37,10 +42,7 @@
 <script type="text/javascript">
 
   var table = $('#users').DataTable( {
-    scrollY: 450,
     orderCellsTop: true,
-    fixedColumns: true,
-    fixedHeader: true,
-    width: 100
+    autoWidth: false
   } );
 </script>

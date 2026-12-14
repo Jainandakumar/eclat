@@ -1,19 +1,23 @@
-<%= form_for(@sample_type, remote: true) do |f| %>
-  <div class="modal-header">
-    <h5 class="modal-title" id="exampleModalLongTitle"><%= @sample_type.name.present? ? 'Edit' : 'Add'%> Sample Type</h5>
+<%= form_for(@sample_type, remote: true, html: { class: 'form-modal' }) do |f| %>
+  <div class="modal-header form-modal__header">
+    <div>
+      <p class="form-modal__eyebrow">Sample types</p>
+      <h2 class="modal-title" id="exampleModalCenterTitle"><%= @sample_type.persisted? ? 'Edit sample type' : 'Add sample type' %></h2>
+      <p class="form-modal__intro">Give this sample type a clear, recognizable name.</p>
+    </div>
     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
       <span aria-hidden="true">&times;</span>
     </button>
   </div>
-  <div class="modal-body">
-    <div id="error_explanation"></div>
-    <div class="form-group row">
-      <label for="name" class="col-sm-4 col-form-label">Name</label>
-      <%= f.text_field :name, class: 'text-box-width' %>
+  <div class="modal-body form-modal__body">
+    <div id="error_explanation" aria-live="polite"></div>
+    <div class="form-group mb-0">
+      <%= f.label :name, 'Sample type name' %>
+      <%= f.text_field :name, class: 'form-control', placeholder: 'e.g. Fit sample', autocomplete: 'off' %>
     </div>
   </div>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
-    <%= f.submit 'Save', class: "btn btn-success btn-sm"%>
+  <div class="modal-footer form-modal__footer">
+    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+    <%= f.submit 'Save', class: 'btn btn-success' %>
   </div>
 <% end %>

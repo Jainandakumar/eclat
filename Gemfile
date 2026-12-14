@@ -36,8 +36,6 @@ gem 'bootstrap', '~> 4.0.0'
 
 gem 'bootstrap-multiselect-rails'
 
-# Use Redis adapter to run Action Cable in production
-gem 'redis', '~> 5.0'
 # Use ActiveModel has_secure_password
 # gem 'bcrypt', '~> 3.1.7'
 
@@ -55,8 +53,8 @@ gem 'wkhtmltopdf-binary'
 gem "font-awesome-rails"
 
 gem 'rubyzip', '>= 1.2.1'
-gem 'axlsx', git: 'https://github.com/randym/axlsx.git', ref: 'c8ac844'
-gem 'axlsx_rails'
+gem 'caxlsx'
+gem 'caxlsx_rails'
 
 group :development, :test do
   # Call 'byebug' anywhere in the code to stop execution and get a debugger console

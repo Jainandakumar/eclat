@@ -1,53 +1,117 @@
-<table class="table table-striped" id="table_id" style="font-size: 12px;">
-	<thead class="thead-dark">
-	  <tr>
-	    <th scope="col">Vendor</th>
-	    <th scope="col">Team</th>
-	    <th scope="col">Airway bill</th>
-			<th scope="col">Delivery Status</th>
-	    <th scope="col">Description</th>
-	    <th scope="col">No of samples</th>
-	    <th scope="col">Vendor Comments</th>
-	  </tr>
-	</thead>
-	<tbody>
-    <% @items.each do |item| %>
-      <% item_courier = item.courier %>
-      <tr>
-        <td><%= item_courier&.buyer&.name %></td>
-        <td><%= item_courier&.team&.name %></td>
-        <td><%= item_courier.airway_bill_number %></td>
-        <td><%= item_courier.delivery_date.present? ? item_courier.delivery_date.strftime("%d-%m-%Y") : 'Not delivered' %></td>
-        <td><%= item.description %></td>
-        <td><%= item.number_of_samples %></td>
-        <td><%= item.buyer_comments.present? ? item.buyer_comments : 'Not commented' %></td>
-      </tr>
+<% if defined?(@page) && @page %>
+  <% report_params = { query: @query, filters: @filters, delivery_from: @delivery_from, delivery_to: @delivery_to, sort: @sort, direction: @direction } %>
+  <%= form_with url: reports_path, method: :get, local: true, class: 'report-filters' do %>
+    <div class="report-filters__search">
+      <div class="report-filters__query">
+        <%= label_tag :query, 'Search all report items' %>
+        <%= search_field_tag :query, @query, class: 'form-control', placeholder: 'Search vendor, airway bill, description, or comments' %>
+      </div>
+      <div class="report-filters__buttons">
+        <%= submit_tag 'Search', class: 'btn btn-primary' %>
+        <%= link_to 'Clear', reports_path, class: 'btn btn-outline-secondary' %>
+      </div>
+    </div>
+    <fieldset class="report-filters__columns">
+      <legend class="report-filters__legend">Column filters</legend>
+      <div class="report-filters__grid">
+        <% ReportsController::REPORT_COLUMNS.each do |key, (label, _)| %>
+          <% if key == 'delivery_date' %>
+            <div class="report-filters__field">
+              <%= label_tag :delivery_from, 'Delivery from' %>
+              <%= date_field_tag :delivery_from, @delivery_from, class: 'form-control form-control-sm' %>
+            </div>
+            <div class="report-filters__field">
+              <%= label_tag :delivery_to, 'Delivery to' %>
+              <%= date_field_tag :delivery_to, @delivery_to, class: 'form-control form-control-sm' %>
+            </div>
+          <% else %>
+            <div class="report-filters__field">
+              <%= label_tag "filters_#{key}", label %>
+              <%= search_field_tag "filters[#{key}]", @filters[key], id: "filters_#{key}", class: 'form-control form-control-sm', placeholder: 'Search' %>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+      <% if @filters['delivery_date'].present? %>
+        <%= hidden_field_tag 'filters[delivery_date]', @filters['delivery_date'] %>
+        <p class="report-filters__legacy">Previous delivery-date filter: <%= @filters['delivery_date'] %>. Use Clear to remove it.</p>
+      <% end %>
+    </fieldset>
+    <% if @date_errors.any? %>
+      <div class="alert alert-danger report-filters__errors" role="alert"><%= @date_errors.join(' ') %></div>
     <% end %>
-	</tbody>
-</table>
+    <%= hidden_field_tag :sort, @sort %>
+    <%= hidden_field_tag :direction, @direction %>
+  <% end %>
+<% end %>
 
-<script type="text/javascript">
+<div class="report-table" role="region" aria-label="Items report" tabindex="0">
+  <table class="table table-striped table-theme report-table__grid" id="table_id">
+    <colgroup>
+      <col class="report-table__vendor"><col class="report-table__team"><col class="report-table__bill"><col class="report-table__date"><col class="report-table__description"><col class="report-table__samples"><col class="report-table__comments">
+    </colgroup>
+    <thead class="thead-dark">
+      <tr>
+        <% ReportsController::REPORT_COLUMNS.each do |key, (label, _)| %>
+          <th scope="col" <%= %(aria-sort="#{@direction == 'asc' ? 'ascending' : 'descending'}").html_safe if @sort == key %>>
+            <% if defined?(@page) && @page %>
+              <%= link_to label, reports_path(report_params.merge(sort: key, direction: (@sort == key && @direction == 'asc' ? 'desc' : 'asc'))) %>
+              <span class="report-table__sort" aria-hidden="true"><%= @direction == 'asc' ? '▲' : '▼' if @sort == key %></span>
+            <% else %>
+              <%= label %>
+            <% end %>
+          </th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% if @items.empty? %>
+        <tr><td colspan="7" class="report-table__empty">No matching items found</td></tr>
+      <% end %>
+      <% @items.each do |item| %>
+        <% item_courier = item.courier %>
+        <% delivery_date = item_courier&.delivery_date %>
+        <tr>
+          <td><%= item_courier&.buyer&.name %></td>
+          <td><%= item_courier&.team&.name %></td>
+          <td><%= item_courier&.airway_bill_number %></td>
+          <td>
+            <% if delivery_date.present? %>
+              <span class="table-status table-status--neutral"><%= delivery_date.strftime("%d-%m-%Y") %></span>
+            <% else %>
+              <span class="table-status table-status--warning">Awaiting delivery</span>
+            <% end %>
+          </td>
+          <td><%= item.description %></td>
+          <td class="report-table__number"><%= item.number_of_samples %></td>
+          <td><%= item.buyer_comments.present? ? item.buyer_comments : 'Not commented' %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
 
-	$('#table_id thead tr').clone(true).appendTo( '#table_id thead' );
-  $('#table_id thead tr:eq(1) th').each( function (i) {
-    var title = $(this).text();
-    $(this).html( '<input type="text" placeholder="Search '+title+'" />' );
-
-    $( 'input', this ).on( 'keyup change', function () {
-      if ( table.column(i).search() !== this.value ) {
-        table
-        .column(i)
-        .search( this.value )
-        .draw();
-      }
-    } );
-  } );
-	var table = $('#table_id').DataTable( {
-    scrollY: 450,
-    orderCellsTop: true,
-    fixedColumns: true,
-		fixedHeader: true,
-		scrollX: true,
-		width: 100
-	} );
-</script>
+<% if defined?(@page) && @page %>
+  <nav class="report-pagination" aria-label="Report pagination">
+    <span class="report-pagination__summary">
+      <% if @items.any? %>
+        Showing <%= (@page - 1) * ReportsController::PER_PAGE + 1 %>–<%= (@page - 1) * ReportsController::PER_PAGE + @items.size %> items
+      <% else %>
+        No items on this page
+      <% end %>
+    </span>
+    <div class="report-pagination__controls">
+      <% if @page > 1 %>
+        <%= link_to 'Previous', reports_path(report_params.merge(page: @page - 1)), class: 'btn btn-outline-secondary btn-sm' %>
+      <% else %>
+        <span class="btn btn-outline-secondary btn-sm disabled" aria-disabled="true">Previous</span>
+      <% end %>
+      <span class="report-pagination__page">Page <%= @page %></span>
+      <% if @has_next_page %>
+        <%= link_to 'Next', reports_path(report_params.merge(page: @page + 1)), class: 'btn btn-outline-secondary btn-sm' %>
+      <% else %>
+        <span class="btn btn-outline-secondary btn-sm disabled" aria-disabled="true">Next</span>
+      <% end %>
+    </div>
+  </nav>
+<% end %>

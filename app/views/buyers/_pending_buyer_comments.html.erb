@@ -1,33 +1,10 @@
-<style type="text/css">
-    .full-height {
-        min-height: 60vh;
-        display: flex;
-        flex-direction: column;
-    }
-    table tbody {
-        display: block;
-        max-height: 60vh;
-        overflow-y: scroll;
-    }
-    table thead, table tbody tr {
-        display: table;
-        width: 100%;
-        table-layout: fixed;
-    }
-    .card-body {
-        max-height: 300px;
-        overflow-y: auto;
-    }
-</style>
-
 <div id="message"></div>
 
-<button class='btn btn-black btn-sm mb-10' id="send_reminder_mail">Send reminder mail</button>
-<div class="full-height">
-  <%= form_tag update_pending_buyer_comments_buyer_path do %>
-    <div class="container my-4">
-      <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle bg-white shadow-sm">
+<div class="workflow-review">
+  <%= form_tag(update_pending_buyer_comments_buyer_path, class: 'workflow-review__form') do %>
+    <div class="workflow-review__content">
+      <div class="table-responsive workflow-review__table-scroll">
+        <table class="table table-bordered table-hover align-middle table-theme buyer-workflow-table">
           <thead class="thead-dark">
           <tr>
             <th scope="col" class="text-center align-middle" style="width: 18%;">Description</th>
@@ -42,15 +19,18 @@
           <% @presenter.return_pbc.each do |item_hash| %>
             <tr class="table-secondary">
               <td colspan="6" class="p-2">
-                <div class="d-flex justify-content-between align-items-center">
+                <div class="workflow-courier-summary">
                   <div>
-                    <strong>Airway Bill:</strong> <%= item_hash[:courier].airway_bill_number %>
+                    <span>Airway bill</span>
+                    <strong><%= item_hash[:courier].airway_bill_number %></strong>
                   </div>
                   <div>
-                    <strong>No of items:</strong> <%= item_hash[:items].size %>
+                    <span>Items</span>
+                    <strong><%= item_hash[:items].size %></strong>
                   </div>
                   <div>
-                    <strong>Delivered:</strong> <%= delivery_date_display(item_hash[:courier]) %>
+                    <span>Delivered</span>
+                    <strong><%= delivery_date_display(item_hash[:courier]) %></strong>
                   </div>
                 </div>
               </td>
@@ -62,16 +42,19 @@
                 <td class="align-middle text-center" style="width: 10%;"><%= item[:number_of_samples] %></td>
                 <td class="align-middle text-center" style="width: 15%;">
                   <% if item[:item_image] %>
-                    <%= image_tag item[:item_image], class: "img-thumbnail", style: "max-width: 70px; max-height: 70px;" %>
+                    <div class="workflow-image-frame">
+                      <%= image_preview_tag item[:item_image], item[:original_image], class: "img-thumbnail workflow-item-image", alt: "#{item[:description].presence || 'Item'} photo", onerror: "this.parentElement.hidden = true; this.parentElement.nextElementSibling.classList.remove('d-none');" %>
+                      <span class="workflow-image-unavailable d-none">Image unavailable</span>
+                    </div>
                   <% else %>
-                    <span class="text-muted">No Preview</span>
+                    <span class="workflow-image-unavailable">No image</span>
                   <% end %>
                 </td>
                 <td class="align-middle" style="width: 15%;">
-                  <%= select_tag "items[#{item[:id]}][buyer_approved]", options_for_select(['Select', 'Approved', 'Pending']), class: "form-control" %>
+                  <%= select_tag "items[#{item[:id]}][buyer_approved]", options_for_select([['Select', ''], ['Approve', 'Approved'], ['Reject', 'Pending']]), class: 'form-control', aria: { label: "Decision for #{item[:description].presence || "item #{item[:id]}"}" } %>
                 </td>
                 <td class="align-middle" style="width: 27%;">
-                  <%= text_field_tag "items[#{item[:id]}][remarks]", ((item[:remarks].nil? || item[:remarks] == 'NA') ? '' : item[:remarks]), class: "form-control remarks", placeholder: "Remarks" %>
+                  <%= text_field_tag "items[#{item[:id]}][remarks]", ((item[:remarks].nil? || item[:remarks] == 'NA') ? '' : item[:remarks]), class: 'form-control remarks', placeholder: 'Remarks', aria: { label: "Remarks for #{item[:description].presence || "item #{item[:id]}"}" } %>
                 </td>
               </tr>
             <% end %>
@@ -80,8 +63,9 @@
         </table>
       </div>
       <%= hidden_field_tag 'buyer_id', @buyer.id %>
-      <div class="text-right mt-3">
-        <%= submit_tag 'Save', class: 'btn btn-success btn-sm px-4' %>
+      <div class="workflow-form-actions">
+        <span>Choose a decision for each item to update. Rejected items move to approval clarification.</span>
+        <%= submit_tag 'Save changes', class: 'btn btn-success px-4' %>
       </div>
     </div>
   <% end %>
@@ -94,6 +78,15 @@
             return { [$(this).attr('id').split('_')[1]]: this.value };
         }).get();
 
-        window.location.href = `/send_reminder_mail?id=<%= @buyer.id %>&from=pending_buyer_comments_buyer&${$.param({remarks: remarks})}`;
+        const form = $('<form>', { method: 'post', action: '<%= send_reminder_mail_path %>' });
+        form.append($('<input>', { type: 'hidden', name: 'authenticity_token', value: $('meta[name="csrf-token"]').attr('content') }));
+        form.append($('<input>', { type: 'hidden', name: 'id', value: '<%= @buyer.id %>' }));
+        form.append($('<input>', { type: 'hidden', name: 'from', value: 'pending_buyer_comments_buyer' }));
+        remarks.forEach(function(remark, index) {
+            Object.entries(remark).forEach(function([itemId, value]) {
+                form.append($('<input>', { type: 'hidden', name: `remarks[${index}][${itemId}]`, value: value }));
+            });
+        });
+        form.appendTo('body').submit();
     });
 </script>

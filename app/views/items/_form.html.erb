@@ -1,31 +1,35 @@
-<%= form_for([@buyer, @courier, @item], remote: true) do |f| %>
-  <div class="modal-header">
-    <h5 class="modal-title" id="exampleModalLongTitle"><%= @item.serial_number.present? ? 'Edit' : 'Add'%> Item</h5>
+<%= form_for([@buyer, @courier, @item], remote: true, html: { class: 'form-modal' }) do |f| %>
+  <div class="modal-header form-modal__header">
+    <div>
+      <p class="form-modal__eyebrow">Courier items</p>
+      <h2 class="modal-title" id="exampleModalCenterTitle"><%= @item.serial_number.present? ? 'Edit item' : 'Add item' %></h2>
+      <p class="form-modal__intro">Enter the sample details for this item.</p>
+    </div>
     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
       <span aria-hidden="true">&times;</span>
     </button>
   </div>
-  <div class="modal-body">
-    <div id="error_explanation"></div>
+  <div class="modal-body form-modal__body">
+    <div id="error_explanation" aria-live="polite"></div>
     <%= hidden_field_tag 'item[courier_id]', @courier.id%>
-    <div class="form-group row">
-      <label for="serial_number" class="col-sm-4 col-form-label">S.no</label>
-      <%= f.text_field :serial_number, disabled: true %>
+    <div class="form-group">
+      <%= f.label :serial_number, 'S.No' %>
+      <%= f.text_field :serial_number, class: 'form-control', disabled: true %>
     </div>
-    <%= hidden_field_tag 'item[serial_number]', @item.serial_number%>
-    <div class="form-group row">
-      <label for="description" class="col-sm-4 col-form-label">Description</label>
-      <%= f.text_area :description, class: 'text-box-width' %>
+    <%= hidden_field_tag 'item[serial_number]', @item.serial_number, id: 'item_serial_number_value' %>
+    <div class="form-group">
+      <%= f.label :description %>
+      <%= f.text_area :description, class: 'form-control', rows: 3, placeholder: 'Add a description' %>
     </div>
-    <div class="form-group row">
-      <label for="number_of_samples" class="col-sm-4 col-form-label">No of samples</label>
-      <%= f.text_field :number_of_samples %>
+    <div class="form-group mb-0">
+      <%= f.label :number_of_samples, 'Number of samples' %>
+      <%= f.text_field :number_of_samples, class: 'form-control', inputmode: 'numeric' %>
     </div>
   </div>
   <%= hidden_field_tag 'item[sample_type_id]', @item.sample_type_id.present? ? @item.sample_type_id : @sample_type_id%>
   <%= hidden_field_tag 'courier_show_page', @courier_show_page%>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-    <%= f.submit 'Save', class: "btn btn-success"%>
+  <div class="modal-footer form-modal__footer">
+    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+    <%= f.submit 'Save', class: 'btn btn-success' %>
   </div>
 <% end %>

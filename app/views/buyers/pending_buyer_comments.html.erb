@@ -1,16 +1,16 @@
-<div class="container-fluid mt-10 card shadow-sm bg-white">
-  <div class="card-header">
-    <div class="row align-items-center">
-      <div class="col">
+<div class="container-fluid mt-10 card shadow-sm bg-white data-page">
+  <div class="card-header workflow-page-header">
+      <div class="workflow-page-title">
+        <span class="workflow-page-eyebrow">Vendor review</span>
         <h2 class="h5"><%= @buyer.name%> - Pending Item Comments</h2>
       </div>
-      <div class="col text-right">
+      <div class="workflow-page-actions">
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="send_reminder_mail">Send reminder</button>
         <%= link_to 'Back', pending_comments_path, class: 'btn btn-black btn-sm' %>
       </div>
-    </div>
   </div>
   <% if @presenter.return_pbc.any? %>
-    <div id="couriers_table" class="mt-10">
+    <div id="couriers_table">
       <%= render 'pending_buyer_comments' %>
     </div>
   <% else %>

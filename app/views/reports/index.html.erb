@@ -1,18 +1,19 @@
-<div class="container-fluid mt-10 card shadow-sm" style="background-color: white;">
-  <div class="card-header">
-    <div class="row align-items-center">
-      <div class="col">
-        <h2 class="h5">Items Report</h2>
-      </div>
-      <div class="col text-right">
-        <%= link_to 'Download report', download_report_path(from: 'reports', format: :xlsx), target: '_self', class: 'btn btn-black btn-sm' %>
-      </div>
-      <div class="col text-right">
-        <%= link_to 'Send reminder mail', send_reminder_mail_path(from: 'reports'), class: 'btn btn-black btn-sm' %>
-      </div>
+<% content_for :head do %>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<% end %>
+
+<div class="container-fluid mt-10 card shadow-sm data-page report-page">
+  <div class="card-header report-page__header">
+    <div>
+      <p class="courier-create__eyebrow">Reports</p>
+      <h1 class="h5">Items report</h1>
+    </div>
+    <div class="report-page__actions">
+      <%= link_to 'Download report', download_report_path(from: 'reports', format: :xlsx), target: '_self', class: 'btn btn-outline-secondary' %>
+      <%= button_to 'Send reminder mail', send_reminder_mail_path(from: 'reports'), method: :post, class: 'btn btn-black', form: { class: 'mb-0' } %>
     </div>
   </div>
-  <div id="buyers_table" class="mt-10">
-    <%= render partial: 'items'%>
+  <div id="buyers_table" class="report-page__body">
+    <%= render partial: 'items' %>
   </div>
 </div>

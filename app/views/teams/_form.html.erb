@@ -1,20 +1,24 @@
-<%= form_for [@buyer, @team], remote: true do |f| %>
-  <div class="modal-header">
-    <h5 class="modal-title" id="exampleModalLongTitle"><%= @team.name.present? ? 'Edit' : 'Add'%> Team</h5>
+<%= form_for [@buyer, @team], remote: true, html: { class: 'form-modal' } do |f| %>
+  <div class="modal-header form-modal__header">
+    <div>
+      <p class="form-modal__eyebrow">Teams</p>
+      <h2 class="modal-title" id="exampleModalCenterTitle"><%= @team.persisted? ? 'Edit team' : 'Add team' %></h2>
+      <p class="form-modal__intro">Enter a team name for <%= @buyer.name %>.</p>
+    </div>
     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
       <span aria-hidden="true">&times;</span>
     </button>
   </div>
-  <div class="modal-body">
-    <div id="error_explanation"></div>
+  <div class="modal-body form-modal__body">
+    <div id="error_explanation" aria-live="polite"></div>
     <%= hidden_field_tag 'team[buyer_id]', @buyer.id%>
-    <div class="form-group row">
-      <label for="name" class="col-sm-4 col-form-label">Name</label>
-      <%= f.text_field :name, class: 'text-box-width' %>
+    <div class="form-group mb-0">
+      <%= f.label :name, 'Team name' %>
+      <%= f.text_field :name, class: 'form-control', placeholder: 'Enter team name' %>
     </div>
   </div>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
-    <%= f.submit 'Save', class: "btn btn-success btn-sm"%>
+  <div class="modal-footer form-modal__footer">
+    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+    <%= f.submit 'Save', class: 'btn btn-success' %>
   </div>
 <% end %>

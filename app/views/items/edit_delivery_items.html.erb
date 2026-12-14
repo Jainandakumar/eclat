@@ -1,45 +1,78 @@
-<div class="container-fluid mt-10 card shadow-sm" style="background-color: white;">
-  <div class="card-header">
-    <div class="row align-items-center">
-      <div class="col">
-        <h2 class="h5">Add/Edit Vendor Comments</h2>
-      </div>
+<% content_for :head do %>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<% end %>
+
+<div class="container-fluid mt-10 card shadow-sm bg-white data-page sample-entry vendor-comments">
+  <div class="card-header sample-entry__header">
+    <div>
+      <p class="courier-create__eyebrow">Couriers / Delivery</p>
+      <h1 class="h5">Add or edit vendor comments</h1>
+      <p class="sample-entry__intro">Record the delivery date and add comments for each sample.</p>
+    </div>
+    <div class="sample-entry__context">
+      <span>Vendor <strong><%= @buyer.name %></strong></span>
+      <span>Airway bill <strong><%= @courier.airway_bill_number %></strong></span>
     </div>
   </div>
-  <div class="mt-10">
-    <%= form_tag update_delivery_items_buyer_courier_items_path(@buyer, @courier), method: :post do %>
-      <div class="form-group row">
-        <label for="delivery_date" class="col-sm-4 col-form-label">Courier Delivery Date</label>
-        <%= date_select('courier', 'delivery_date', selected: @courier.delivery_date) %>
+
+  <%= form_tag update_delivery_items_buyer_courier_items_path(@buyer, @courier), method: :post, class: 'vendor-comments__form' do %>
+    <%= hidden_field_tag 'courier_id', @courier.id %>
+    <div class="vendor-comments__delivery">
+      <span class="courier-create__field-label" id="vendor-comments-date-label">Courier delivery date</span>
+      <div class="courier-create__date vendor-comments__date" role="group" aria-labelledby="vendor-comments-date-label">
+        <%= date_select('courier', 'delivery_date', { selected: @courier.delivery_date || Date.current }, { class: 'form-control' }) %>
       </div>
-      <table class="table table-striped">
+    </div>
+
+    <div class="sample-entry__table-heading">
+      <div>
+        <h2>Sample comments</h2>
+        <p>Add or update the vendor comment for each sample.</p>
+      </div>
+      <span class="sample-entry__count"><%= pluralize(@items.length, 'item') %></span>
+    </div>
+
+    <div class="table-responsive sample-entry__table-scroll vendor-comments__table-scroll" role="region" aria-label="Sample comments" tabindex="0">
+      <table class="table table-striped table-theme sample-entry__table vendor-comments__table">
         <thead class="thead-dark">
           <tr>
-            <th scope="col">S.no</th>
-            <th scope="col">Sample Type</th>
-            <th scope="col">Vendor Comment</th>
+            <th scope="col">S.No</th>
+            <th scope="col">Sample type</th>
+            <th scope="col">Description</th>
+            <th scope="col">Samples</th>
+            <th scope="col">Photo</th>
+            <th scope="col">Vendor comment</th>
           </tr>
         </thead>
         <tbody>
-          <% @items.each do |item|%>
+          <% @items.each do |item| %>
             <tr>
-              <%= hidden_field_tag "courier_id", @courier.id%>
+              <td><span class="sample-entry__serial"><%= item.serial_number %></span></td>
+              <td><%= item.sample_type.name %></td>
+              <td><%= item.description.presence || '—' %></td>
+              <td><%= item.number_of_samples.nil? ? '—' : item.number_of_samples %></td>
               <td>
-                <%= item.serial_number %>
+                <% image = item.item_image.attached? && item.item_image.blob.variable? ? ImagesPresenter.new(item.item_image).get_image('80x80') : nil %>
+                <% if image %>
+                  <%= image_preview_tag image, item.item_image.blob, class: 'workflow-item-image', alt: "#{item.description.presence || "Item #{item.serial_number}"} photo", loading: 'lazy', onerror: "this.parentElement.hidden = true; this.parentElement.nextElementSibling.hidden = false;" %>
+                  <span hidden>Image unavailable</span>
+                <% else %>
+                  <span class="vendor-comments__no-photo"><%= item.item_image.attached? ? 'Image unavailable' : 'No photo' %></span>
+                <% end %>
               </td>
-              <td> 
-                <%= item.sample_type.name %>             
-              </td>
-              <td><%= text_area_tag "items[#{item.id}][buyer_comments]", item.try(:buyer_comments), class: 'text-box-width' %></td>
+              <td><%= text_area_tag "items[#{item.id}][buyer_comments]", item.buyer_comments, class: 'form-control', rows: 2, placeholder: 'Add a vendor comment', aria: { label: "Vendor comment for item #{item.serial_number}" } %></td>
             </tr>
           <% end %>
         </tbody>
       </table>
-      <div class="actions">
-        <%= link_to "Back", buyer_courier_path(@buyer, @courier), class: "btn btn-black btn-sm" %>
-        <%= link_to "Back to couriers", (is_admin? ? buyer_couriers_path(@buyer) : all_couriers_path), class: "btn btn-black btn-sm" %>
-        <%= submit_tag "Save", class: "btn btn-success btn-sm" %>
+    </div>
+
+    <div class="sample-entry__actions">
+      <div class="sample-entry__back-links">
+        <%= link_to 'Courier details', buyer_courier_path(@buyer, @courier), class: 'btn btn-outline-secondary' %>
+        <%= link_to 'Back to couriers', (is_admin? ? buyer_couriers_path(@buyer) : all_couriers_path), class: 'btn btn-outline-secondary' %>
       </div>
-    <% end %>
-  </div>
+      <%= submit_tag 'Save comments', class: 'btn btn-success' %>
+    </div>
+  <% end %>
 </div>

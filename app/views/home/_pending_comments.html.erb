@@ -3,7 +3,7 @@
     <div class="row">
       <% @presenter.return_pbc.each do |courier| %>
         <div class="col-md-4 mb-4">
-          <%= link_to pending_buyer_comments_buyer_path(courier[:buyer]), class: "text-decoration-none", style: "color: inherit;" do %>
+          <%= link_to pending_buyer_comments_buyer_path(courier[:buyer_id]), class: "text-decoration-none", style: "color: inherit;" do %>
             <div class="card shadow-sm h-100">
               <div class="card-header bg-dark text-white">
                 <h5 class="mb-0">

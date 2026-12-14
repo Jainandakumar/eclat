@@ -1,4 +1,6 @@
 class RegistrationsController < Devise::RegistrationsController
+  before_action :require_admin, only: %i[new create]
+
   def new
     super
   end
@@ -22,6 +24,16 @@ class RegistrationsController < Devise::RegistrationsController
   end
 
   def user_params
-  	params.require(:user).permit(:name, :email, :phone, :is_active, :role)
+	permitted = params.require(:user).permit(:name, :email, :phone, :is_active, :role, buyer_ids: [])
+	permitted[:buyer_ids] = Array(permitted[:buyer_ids]).reject(&:blank?)
+	permitted
 	end
-end 
+
+  private
+
+  def require_admin
+    return if current_user&.is_admin?
+
+    redirect_to root_path, alert: "You are not authorized to perform that action."
+  end
+end

@@ -1,48 +1,32 @@
 require 'test_helper'
 
 class TeamMembersControllerTest < ActionDispatch::IntegrationTest
+  self.fixture_table_names = []
+  include ControllerTestContext
+
   setup do
-    @team_member = team_members(:one)
+    create_admin_context
+    @team = @buyer.teams.create!(name: 'Test team')
+    @member = @team.team_members.create!(name: 'Existing member', email: 'existing@example.test', phone: '1234567891')
   end
 
-  test "should get index" do
-    get team_members_url
+  test 'admin can open the nested team member forms' do
+    get new_buyer_team_team_member_path(@buyer, @team), xhr: true
+    assert_response :success
+    get edit_buyer_team_team_member_path(@buyer, @team, @member), xhr: true
     assert_response :success
   end
 
-  test "should get new" do
-    get new_team_member_url
-    assert_response :success
-  end
-
-  test "should create team_member" do
-    assert_difference('TeamMember.count') do
-      post team_members_url, params: { team_member: { email: @team_member.email, name: @team_member.name, phone: @team_member.phone } }
+  test 'admin can create update and remove a team member' do
+    assert_difference('TeamMember.count', 1) do
+      post buyer_team_team_members_path(@buyer, @team), params: { team_member: { name: 'New member', email: 'new-member@example.test', phone: '1234567892' } }
     end
-
-    assert_redirected_to team_member_url(TeamMember.last)
-  end
-
-  test "should show team_member" do
-    get team_member_url(@team_member)
-    assert_response :success
-  end
-
-  test "should get edit" do
-    get edit_team_member_url(@team_member)
-    assert_response :success
-  end
-
-  test "should update team_member" do
-    patch team_member_url(@team_member), params: { team_member: { email: @team_member.email, name: @team_member.name, phone: @team_member.phone } }
-    assert_redirected_to team_member_url(@team_member)
-  end
-
-  test "should destroy team_member" do
-    assert_difference('TeamMember.count', -1) do
-      delete team_member_url(@team_member)
-    end
-
-    assert_redirected_to team_members_url
+    assert_redirected_to buyer_path(@buyer)
+    member = @team.team_members.find_by!(email: 'new-member@example.test')
+    patch buyer_team_team_member_path(@buyer, @team, member), params: { team_member: { name: 'Updated member' } }
+    assert_redirected_to buyer_path(@buyer)
+    assert_equal 'Updated member', member.reload.name
+    assert_difference('TeamMember.count', -1) { delete buyer_team_team_member_path(@buyer, @team, member) }
+    assert_redirected_to buyer_path(@buyer)
   end
 end
