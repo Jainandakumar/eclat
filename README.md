@@ -35,8 +35,11 @@ The web service requires the following secrets in the Render Dashboard:
 
 - `RAILS_MASTER_KEY`
 - `SECRET_KEY_BASE`
-- `DATABASE_URL` (a MySQL connection URL)
 - `SMTP_PASSWORD_MERCH`
+
+Set `DATABASE_URL` to a MySQL connection URL to override the database settings.
+If it is not set, the app uses the existing Render private MySQL service at
+`eclat-couriers-0d01:3306` and the `eclat-couriers` database.
 
 The application uses three Puma threads by default, configured with
 `RAILS_MAX_THREADS`.

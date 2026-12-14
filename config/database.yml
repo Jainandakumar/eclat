@@ -19,8 +19,11 @@ development:
 
 production:
   <<: *default
-  # `database.yml` evaluates ERB for every environment at boot. Leave this
-  # unset locally; Render supplies DATABASE_URL in production.
+  # Keep the existing Render private-service connection until DATABASE_URL
+  # is configured; an explicit URL takes precedence over these defaults.
+  host: eclat-couriers-0d01
+  port: 3306
+  database: eclat-couriers
   url: <%= ENV["DATABASE_URL"] %>
 
 # Warning: The database defined as "test" will be erased and
