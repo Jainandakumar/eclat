@@ -16,12 +16,12 @@ class RenderServiceScheduleTest < Minitest::Test
 
     def change(id, action)
       @calls << "#{action}:#{id}"
-      @states[id] = action == 'resume' ? 'not_suspended' : 'suspended'
+      @states[id] = action == 'suspend'
     end
   end
 
   def test_resumes_database_and_waits_for_it_before_starting_web
-    api = FakeApi.new('db' => 'suspended', 'web' => 'suspended')
+    api = FakeApi.new('db' => true, 'web' => true)
     ready = -> { api.calls << 'mysql-ready'; true }
     scheduler(api, ready).resume
     assert_operator api.calls.index('resume:db'), :<, api.calls.index('mysql-ready')
@@ -29,13 +29,13 @@ class RenderServiceScheduleTest < Minitest::Test
   end
 
   def test_suspends_web_before_database
-    api = FakeApi.new('db' => 'not_suspended', 'web' => 'not_suspended')
+    api = FakeApi.new('db' => false, 'web' => false)
     scheduler(api, -> { true }).suspend
     assert_operator api.calls.index('suspend:web'), :<, api.calls.index('suspend:db')
   end
 
   def test_does_not_start_web_if_database_is_not_ready
-    api = FakeApi.new('db' => 'suspended', 'web' => 'suspended')
+    api = FakeApi.new('db' => true, 'web' => true)
     time = 0
     job = scheduler(api, -> { false }, clock: -> { time }, sleeper: ->(seconds) { time += seconds })
     assert_raises(RuntimeError) { job.resume }
@@ -43,7 +43,7 @@ class RenderServiceScheduleTest < Minitest::Test
   end
 
   def test_repeated_runs_do_not_repeat_api_changes
-    api = FakeApi.new('db' => 'not_suspended', 'web' => 'not_suspended')
+    api = FakeApi.new('db' => false, 'web' => false)
     scheduler(api, -> { true }).resume
     refute api.calls.any? { |call| call.start_with?('resume:') }
   end
