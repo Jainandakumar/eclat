@@ -19,25 +19,25 @@ class RenderServiceSchedule
   end
 
   def resume
-    change(@mysql_id, 'resume', 'not_suspended')
+    change(@mysql_id, 'resume', false)
     wait_until('MySQL to accept connections') { @mysql_ready.call }
-    change(@web_id, 'resume', 'not_suspended')
+    change(@web_id, 'resume', false)
     puts 'Both services have been resumed.'
   end
 
   def suspend
-    change(@web_id, 'suspend', 'suspended')
-    change(@mysql_id, 'suspend', 'suspended')
+    change(@web_id, 'suspend', true)
+    change(@mysql_id, 'suspend', true)
     puts 'Both services have been suspended.'
   end
 
   private
 
-  def change(service_id, action, desired_state)
+  def change(service_id, action, desired_suspended)
     state = @api.state(service_id)
-    unless state == desired_state
+    unless state == desired_suspended
       @api.change(service_id, action)
-      wait_until("#{service_id} to become #{desired_state}") { @api.state(service_id) == desired_state }
+      wait_until("#{service_id} to become #{desired_suspended ? 'suspended' : 'active'}") { @api.state(service_id) == desired_suspended }
     end
   end
 
